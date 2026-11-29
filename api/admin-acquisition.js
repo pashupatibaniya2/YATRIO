@@ -56,8 +56,9 @@ export default async function(req,res) {
   }
   if(action==="create_lead") {
     const business=clean(body.business_name,180),contact=clean(body.contact_name,120),phone=clean(body.phone,40),email=clean(body.email,180),province=clean(body.province,80),district=clean(body.district,100),source=clean(body.source,80)||"manual",campaign=clean(body.campaign,100),notes=clean(body.notes,2000),follow=clean(body.next_follow_up_at,10),sourceUrl=clean(body.source_url,500);
-    if(!business||!contact||!phone||!province||!district) return res.status(400).json({error:"Business, contact, phone, province and district are required."});
-    if(!/^[+0-9() .-]{7,40}$/.test(phone)) return res.status(400).json({error:"Enter a valid contact phone number."});
+    if(!business||!contact||!province||!district) return res.status(400).json({error:"Business, contact role, province and district are required."});
+    if(!phone&&!email&&!sourceUrl) return res.status(400).json({error:"Provide at least one contact method: phone, email or source website."});
+    if(phone&&!/^[+0-9() .-]{7,40}$/.test(phone)) return res.status(400).json({error:"Enter a valid contact phone number or leave it blank."});
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:"Enter a valid email address or leave it blank."});
     if(follow&&!/^\d{4}-\d{2}-\d{2}$/.test(follow)) return res.status(400).json({error:"Follow-up date must use YYYY-MM-DD."});
     if(sourceUrl&&!/^https:\/\//i.test(sourceUrl)) return res.status(400).json({error:"Source URL must begin with https://."});
