@@ -83,14 +83,14 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
 <header><div class="wrap nav"><div class="brand"><span class="brandmark">Y</span>yatrio</div><div class="navright"><a href="/travel.html">Explore all travel</a><a href="/fleet-showroom.html">3D Fleet showroom</a><a href="/operator-compare.html">Compare operators</a><a href="/plan.html">Plan a trip</a><a href="/explore.html">Browse stays & experiences</a><a href="/traveller-dashboard.html">My account</a><a href="/marketplace-account.html">My bookings</a><a href="/my-trips.html">My trips & reviews</a><a href="/become-a-partner.html">Become a partner</a><button class="navbtn" onclick="document.getElementById('from').focus()">Book a bus</button></div></div></header>
 <section class="hero"><div class="hero-scene" aria-hidden="true"><div class="scene-sun"></div><div class="mountain one"></div><div class="mountain two"></div><div class="mountain three"></div><div class="scene-road"></div><div class="scene-label">Nepal · Made for discovery</div><div class="scene-bus">YATRIO EXPRESS</div></div><div class="wrap"><div class="eyebrow">YATRIO — One platform. Every journey.</div><h1>Explore Nepal.<br>Every journey, connected.</h1><p>Discover journeys, stays, local rides and experiences across Nepal. Start with intercity buses and explore the growing YATRIO travel marketplace.</p></div></section>
 <div class="wrap"><form class="searchbox" id="searchForm">
-<div class="field"><label>Leaving from</label><select id="from"><option value="Kathmandu">Kathmandu</option><option value="Pokhara">Pokhara</option><option value="Sauraha">Sauraha</option><option value="Butwal">Butwal</option><option value="Biratnagar">Biratnagar</option><option value="Dharan">Dharan</option></select></div>
-<div class="field"><label>Going to</label><select id="to"><option value="Pokhara">Pokhara</option><option value="Sauraha">Chitwan (Sauraha)</option><option value="Butwal">Butwal</option><option value="Biratnagar">Biratnagar</option><option value="Dharan">Dharan</option><option value="Kathmandu">Kathmandu</option></select></div>
+<div class="field"><label>Leaving from</label><select id="from" aria-label="Departure city or destination"><option value="Kathmandu">Kathmandu · Bagmati</option><option value="Pokhara">Pokhara · Gandaki</option></select></div>
+<div class="field"><label>Going to</label><select id="to" aria-label="Destination city or place"><option value="Pokhara">Pokhara · Gandaki</option><option value="Sauraha">Chitwan · Sauraha gateway</option></select></div>
 <div class="field"><label>Journey date</label><input type="date" id="date" required></div>
 <button class="searchbtn" type="submit">Search buses →</button>
 </form></div>
 <main class="wrap">
-<div class="sectionhead"><div><h2 id="resultsTitle">Popular journeys</h2><p id="resultsSub">Explore sample routes and find your next ride.</p></div><span class="smallmuted" id="resultCount"></span></div>
-<div class="chips"><button class="chip" onclick="quickRoute('Kathmandu','Pokhara')">Kathmandu → Pokhara</button><button class="chip" onclick="quickRoute('Kathmandu','Sauraha')">Kathmandu → Chitwan</button><button class="chip" onclick="quickRoute('Kathmandu','Butwal')">Kathmandu → Butwal</button><button class="chip" onclick="quickRoute('Kathmandu','Dharan')">Kathmandu → Dharan</button></div>
+<div class="sectionhead"><div><h2 id="resultsTitle">Popular journeys</h2><p id="resultsSub">Explore 16 route ideas across Nepal’s seven provinces. Actual bus departures depend on operator schedules.</p></div><span class="smallmuted" id="resultCount"></span></div>
+<div class="chips" id="popularJourneyChips"><button class="chip" onclick="quickRoute('Kathmandu','Pokhara')">Kathmandu → Pokhara</button><button class="chip" onclick="quickRoute('Kathmandu','Sauraha')">Kathmandu → Chitwan</button><button class="chip" onclick="quickRoute('Kathmandu','Butwal')">Kathmandu → Butwal</button><button class="chip" onclick="quickRoute('Kathmandu','Biratnagar')">Kathmandu → Biratnagar</button><button class="chip" onclick="quickRoute('Kathmandu','Dharan')">Kathmandu → Dharan</button><button class="chip" onclick="quickRoute('Pokhara','Jomsom')">Pokhara → Jomsom</button><button class="chip" onclick="quickRoute('Pokhara','Besisahar')">Pokhara → Besisahar</button><button class="chip" onclick="quickRoute('Biratnagar','Ilam')">Biratnagar → Ilam</button><button class="chip" onclick="quickRoute('Biratnagar','Dharan')">Biratnagar → Dharan</button><button class="chip" onclick="quickRoute('Janakpur','Jaleshwar')">Janakpur → Jaleshwar</button><button class="chip" onclick="quickRoute('Butwal','Tansen')">Butwal → Tansen</button><button class="chip" onclick="quickRoute('Nepalgunj','Dhangadhi')">Nepalgunj → Dhangadhi</button><button class="chip" onclick="quickRoute('Dhangadhi','Dadeldhura')">Dhangadhi → Dadeldhura</button><button class="chip" onclick="quickRoute('Jumla','Simikot')">Jumla → Simikot</button><button class="chip" onclick="quickRoute('Kathmandu','Lukla')">Kathmandu → Lukla</button><button class="chip" onclick="quickRoute('Kathmandu','Janakpur')">Kathmandu → Janakpur</button></div><p class="smallmuted" style="margin:-12px 0 24px">Route ideas across all seven provinces. Live bus services appear only where operators have published departures for your date.</p>
 <div class="journey-filters" id="journeyFilters" hidden><label>Sort by <select id="journeySort" onchange="renderSearchResults()"><option value="recommended">Recommended</option><option value="fare">Lowest fare</option><option value="departure">Earliest departure</option><option value="duration">Shortest journey</option><option value="seats">Most available seats</option><option value="refund">Highest refund if cancelled now</option></select></label><label>Maximum fare (NPR) <input id="maxFare" type="number" min="1" inputmode="numeric" placeholder="No limit" oninput="renderSearchResults()"></label><label>Minimum seats <select id="minSeats" onchange="renderSearchResults()"><option value="0">Any</option><option value="1">1+</option><option value="2">2+</option><option value="4">4+</option><option value="6">6+</option><option value="10">10+</option></select></label><button type="button" onclick="clearJourneyFilters()">Reset filters</button></div>\n<div class="results" id="results"><div class="empty"><strong>Ready when you are</strong>Choose your route and travel date to search available sample services.</div></div>
 <section class="compare-panel" id="journeyCompare" aria-live="polite"><div class="compare-head"><div><h3>Compare your shortlisted journeys</h3><p class="compare-note">Compare fare, departure, seats, amenities and estimated refund if cancelled now. Select up to 3 buses.</p></div><button class="compare-clear" onclick="clearJourneyCompare()">Clear comparison</button></div><div id="journeyCompareBody"></div></section>
 <div class="notice">MVP preview: operator names, buses, schedules and fares currently use demonstration data. Reservations are simulated; no payment is collected and no valid travel ticket is issued.</div>
@@ -136,6 +136,35 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
  if(!grid||!search||!province||!count)return;
  const photos={kathmandu:"kathmandu",pokhara:"pokhara",chitwan:"chitwan",lumbini:"lumbini",dharan:"dharan",ilam:"ilam",janakpur:"janakpur",biratnagar:"biratnagar","rara-lake":"rara-lake",khaptad:"khaptad","api-nampa":"api-himal",panauti:"panauti",ghandruk:"ghandruk-village","shey-phoksundo":"phoksundo-lake",bhaktapur:"bhaktapur",nagarkot:"nagarkot","everest-region":"namche-bazar",bardiya:"bardiya"};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function populateJourneyLocations(items){
+  const from=document.getElementById("from"),to=document.getElementById("to");
+  if(!from||!to||!Array.isArray(items))return;
+  const aliases={"chitwan":{value:"Sauraha",label:"Chitwan · Sauraha gateway"},"lalitpur":{value:"Lalitpur",label:"Lalitpur (Patan)"},"everest-region":{value:"Lukla",label:"Everest Region · Lukla gateway"}};
+  const selectedFrom=from.value||"Kathmandu",selectedTo=to.value||"Pokhara";
+  const provinces=["Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpashchim"];
+  function fill(select,selected,placeholder){
+   select.innerHTML='<option value="">'+placeholder+'</option>';
+   provinces.forEach(province=>{
+    const group=document.createElement("optgroup");group.label=province+" Province";
+    items.filter(d=>d.province===province).sort((a,b)=>a.name.localeCompare(b.name)).forEach(d=>{
+     const alias=aliases[d.slug],option=document.createElement("option");
+     option.value=alias?alias.value:d.name;
+     option.textContent=(alias?alias.label:d.name)+" · "+province;
+     option.dataset.destinationSlug=d.slug;
+     group.appendChild(option);
+    });
+    if(group.children.length)select.appendChild(group);
+   });
+   if(selected&&!Array.from(select.options).some(o=>o.value.toLowerCase()===selected.toLowerCase())){
+    const option=document.createElement("option");option.value=selected;option.textContent=selected+" · custom route";select.add(option);
+   }
+   select.value=selected;
+  }
+  fill(from,selectedFrom,"Choose departure place");
+  fill(to,selectedTo,"Choose destination");
+  from.setAttribute("aria-label","Departure place · all Nepal destinations");
+  to.setAttribute("aria-label","Destination · all Nepal destinations");
+ }
  let destinations=[];
  function render(){
   const q=search.value.trim().toLowerCase(),p=province.value;
@@ -144,7 +173,7 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
   grid.innerHTML=filtered.length?filtered.map(d=>{const photo=photos[d.slug];const image=photo?'<img src="/images/'+photo+'.jpg" alt="'+esc(d.name)+' destination photograph" loading="lazy">':'<div class="home-destination-placeholder" role="img" aria-label="Photograph coming soon for '+esc(d.name)+'">NEPAL · '+esc(d.province)+'</div>';return '<a class="home-all-destination" href="/destination.html?place='+encodeURIComponent(d.slug)+'">'+image+'<span class="home-all-destination-copy"><strong>'+esc(d.name)+'</strong><small class="home-destination-province">'+esc(d.province)+' Province</small><small>'+esc(d.tagline||"Explore this destination in Nepal")+'</small></span></a>';}).join(""):'<div class="home-destination-empty">No destinations match these filters. Try another name or province.</div>';
  }
  search.addEventListener("input",render);province.addEventListener("change",render);
- fetch("/api/marketplace").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json()}).then(d=>{destinations=d.destinations||[];render();}).catch(()=>{grid.innerHTML='<div class="home-destination-empty">The destination directory could not load. Please try again or <a href="/travel.html#destinations">open Explore Nepal</a>.</div>';count.textContent="Temporarily unavailable";});
+ fetch("/api/marketplace").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json()}).then(d=>{destinations=d.destinations||[];populateJourneyLocations(destinations);render();}).catch(()=>{grid.innerHTML='<div class="home-destination-empty">The destination directory could not load. Please try again or <a href="/travel.html#destinations">open Explore Nepal</a>.</div>';count.textContent="Temporarily unavailable";});
 })();
 </script>
 <script>
