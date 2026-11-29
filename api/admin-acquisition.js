@@ -19,7 +19,7 @@ export default async function(req,res) {
         LEFT JOIN operator_acquisition_leads l ON l.province=t.province AND l.district=t.district
         GROUP BY t.province,t.district,t.target_count
         ORDER BY CASE t.province WHEN 'Sudurpashchim' THEN 1 WHEN 'Karnali' THEN 2 WHEN 'Lumbini' THEN 3 WHEN 'Gandaki' THEN 4 WHEN 'Bagmati' THEN 5 WHEN 'Madhesh' THEN 6 ELSE 7 END,t.district`),
-      db.query(`SELECT id,business_name,contact_name,phone,email,province,district,status,source,campaign,notes,next_follow_up_at,created_at
+      db.query(`SELECT id,business_name,contact_name,phone,email,province,district,status,source,campaign,notes,next_follow_up_at,source_url,source_checked_at,contact_verified,created_at
         FROM operator_acquisition_leads ORDER BY
         CASE status WHEN 'new' THEN 1 WHEN 'contacted' THEN 2 WHEN 'interested' THEN 3 WHEN 'application_started' THEN 4 WHEN 'converted' THEN 5 ELSE 6 END,
         next_follow_up_at NULLS LAST,created_at DESC LIMIT 150`),
@@ -55,25 +55,26 @@ export default async function(req,res) {
     return res.json({target:result.rows[0]});
   }
   if(action==="create_lead") {
-    const business=clean(body.business_name,180),contact=clean(body.contact_name,120),phone=clean(body.phone,40),email=clean(body.email,180),province=clean(body.province,80),district=clean(body.district,100),source=clean(body.source,80)||"manual",campaign=clean(body.campaign,100),notes=clean(body.notes,2000),follow=clean(body.next_follow_up_at,10);
+    const business=clean(body.business_name,180),contact=clean(body.contact_name,120),phone=clean(body.phone,40),email=clean(body.email,180),province=clean(body.province,80),district=clean(body.district,100),source=clean(body.source,80)||"manual",campaign=clean(body.campaign,100),notes=clean(body.notes,2000),follow=clean(body.next_follow_up_at,10),sourceUrl=clean(body.source_url,500);
     if(!business||!contact||!phone||!province||!district) return res.status(400).json({error:"Business, contact, phone, province and district are required."});
     if(!/^[+0-9() .-]{7,40}$/.test(phone)) return res.status(400).json({error:"Enter a valid contact phone number."});
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:"Enter a valid email address or leave it blank."});
     if(follow&&!/^\d{4}-\d{2}-\d{2}$/.test(follow)) return res.status(400).json({error:"Follow-up date must use YYYY-MM-DD."});
+    if(sourceUrl&&!/^https:\/\//i.test(sourceUrl)) return res.status(400).json({error:"Source URL must begin with https://."});
     const result=await db.query(`INSERT INTO operator_acquisition_leads
-      (business_name,contact_name,phone,email,province,district,source,campaign,notes,next_follow_up_at,created_by)
-      SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::date,$11
+      (business_name,contact_name,phone,email,province,district,source,campaign,notes,next_follow_up_at,source_url,source_checked_at,created_by)
+      SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::date,$11,CASE WHEN $11<>'' THEN CURRENT_DATE ELSE NULL END,$12
       WHERE EXISTS (SELECT 1 FROM operator_acquisition_targets WHERE province=$5 AND district=$6)
-      RETURNING id,business_name,contact_name,phone,email,province,district,status,source,campaign,notes,next_follow_up_at,created_at`,
-      [business,contact,phone,email,province,district,source,campaign,notes,follow||null,String(req.member?.id||"admin")]);
+      RETURNING id,business_name,contact_name,phone,email,province,district,status,source,campaign,notes,next_follow_up_at,source_url,source_checked_at,contact_verified,created_at`,
+      [business,contact,phone,email,province,district,source,campaign,notes,follow||null,sourceUrl,String(req.member?.id||"admin")]);
     if(!result.rows.length) return res.status(400).json({error:"Select a district that belongs to the chosen province."});
     return res.status(201).json({lead:result.rows[0]});
   }
   if(action==="update_lead") {
-    const leadId=clean(body.id,50),status=clean(body.status,40),notes=clean(body.notes,2000),follow=clean(body.next_follow_up_at,10);
+    const leadId=clean(body.id,50),status=clean(body.status,40),notes=clean(body.notes,2000),follow=clean(body.next_follow_up_at,10),contactVerified=body.contact_verified===true||body.contact_verified==="true";
     if(!/^[0-9a-f-]{36}$/i.test(leadId)||!stages.has(status)) return res.status(400).json({error:"Choose a valid lead and pipeline status."});
     if(follow&&!/^\d{4}-\d{2}-\d{2}$/.test(follow)) return res.status(400).json({error:"Follow-up date must use YYYY-MM-DD."});
-    const result=await db.query("UPDATE operator_acquisition_leads SET status=$1,notes=$2,next_follow_up_at=$3::date,updated_at=now() WHERE id=$4 RETURNING id,business_name,status,notes,next_follow_up_at",[status,notes,follow||null,leadId]);
+    const result=await db.query("UPDATE operator_acquisition_leads SET status=$1,notes=$2,next_follow_up_at=$3::date,contact_verified=$4,updated_at=now() WHERE id=$5 RETURNING id,business_name,status,notes,next_follow_up_at,contact_verified",[status,notes,follow||null,contactVerified,leadId]);
     if(!result.rows.length) return res.status(404).json({error:"Lead not found."});
     return res.json({lead:result.rows[0]});
   }
