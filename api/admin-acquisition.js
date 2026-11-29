@@ -7,7 +7,7 @@ const clean = (v,max=240) => String(v??"").trim().slice(0,max);
 
 export default async function(req,res) {
   if(req.method==="GET") {
-    const [districts,leads,campaigns,operators,leadCount,stageCounts] = await Promise.all([
+    const [districts,leads,campaigns,operators,leadCount,stageCounts,routeCount,futureCount,verifiedCount] = await Promise.all([
       db.query(`SELECT t.province,t.district,t.target_count,
         count(l.id)::int AS leads,
         count(l.id) FILTER (WHERE l.status='contacted')::int AS contacted,
@@ -28,7 +28,10 @@ export default async function(req,res) {
         FROM operator_referral_click_events GROUP BY campaign ORDER BY count(*) DESC,campaign ASC`),
       db.query("SELECT count(*)::int AS approved FROM operators WHERE owner_user_id IS NOT NULL AND status='approved'"),
       db.query("SELECT count(*)::int AS total FROM operator_acquisition_leads"),
-      db.query("SELECT status,count(*)::int AS count FROM operator_acquisition_leads GROUP BY status")
+      db.query("SELECT status,count(*)::int AS count FROM operator_acquisition_leads GROUP BY status"),
+      db.query("SELECT count(*)::int AS total FROM routes"),
+      db.query("SELECT count(*)::int AS total FROM schedules WHERE status='scheduled' AND departure_at>now()"),
+      db.query("SELECT count(*)::int AS total FROM operators o WHERE o.status='approved' AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id AND d.review_status='approved')=4 AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id)=4")
     ]);
     const totalLeads=leads.rows.length;
     const byProvince={};
@@ -38,7 +41,8 @@ export default async function(req,res) {
     }
     return res.json({
       summary:{districts:districts.rows.length,target:districts.rows.reduce((n,x)=>n+Number(x.target_count||0),0),leads:Number(leadCount.rows[0]?.total||0),new:Number(stageCounts.rows.find(x=>x.status==="new")?.count||0),contacted:Number(stageCounts.rows.find(x=>x.status==="contacted")?.count||0),interested:Number(stageCounts.rows.find(x=>x.status==="interested")?.count||0),application_started:Number(stageCounts.rows.find(x=>x.status==="application_started")?.count||0),converted:Number(stageCounts.rows.find(x=>x.status==="converted")?.count||0),approved_operators:Number(operators.rows[0]?.approved||0)},
-      provinces:Object.values(byProvince),districts:districts.rows,leads:leads.rows,campaigns:campaigns.rows
+      provinces:Object.values(byProvince),districts:districts.rows,leads:leads.rows,campaigns:campaigns.rows,
+      network:{route_records:Number(routeCount.rows[0]?.total||0),future_departures:Number(futureCount.rows[0]?.total||0),fully_verified_operators:Number(verifiedCount.rows[0]?.total||0)}
     });
   }
 
