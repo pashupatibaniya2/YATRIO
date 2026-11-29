@@ -139,7 +139,7 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
  function populateJourneyLocations(items){
   const from=document.getElementById("from"),to=document.getElementById("to");
   if(!from||!to||!Array.isArray(items))return;
-  const aliases={"chitwan":{value:"Sauraha",label:"Chitwan · Sauraha gateway"},"lalitpur":{value:"Lalitpur",label:"Lalitpur (Patan)"},"everest-region":{value:"Lukla",label:"Everest Region · Lukla gateway"}};
+  const aliases={"chitwan":{value:"Sauraha",label:"Chitwan · Sauraha gateway"},"lalitpur":{value:"Lalitpur",label:"Lalitpur (Patan)"}};
   const selectedFrom=from.value||"Kathmandu",selectedTo=to.value||"Pokhara";
   const provinces=["Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpashchim"];
   function fill(select,selected,placeholder){
