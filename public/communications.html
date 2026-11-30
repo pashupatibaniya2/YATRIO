@@ -8,4 +8,5 @@ async function openThread(id){active=id;const d=await api('/api/communications?t
 async function startFromQuery(){const p=new URLSearchParams(location.search),id=p.get('booking_id'),type=p.get('booking_type');if(!id||!type)return;const d=await api('/api/communications',{method:'POST',body:JSON.stringify({action:'open_booking',booking_type:type,booking_id:id})});active=d.thread_id;await loadThreads();await openThread(active)}
 $('sendForm').onsubmit=async e=>{e.preventDefault();if(!active)return;const body=$('body').value.trim();if(!body)return;$('send').disabled=true;try{await api('/api/communications',{method:'POST',body:JSON.stringify({action:'send',thread_id:active,body})});$('body').value='';await openThread(active);await loadThreads()}catch(err){alert(err.message)}finally{$('send').disabled=false}};
 (async()=>{try{const s=await api('/api/traveller-profile');window.__yatrioUser=s.user?.id||s.profile?.user_id||'';}catch(e){}try{await loadThreads();await startFromQuery()}catch(e){$('threads').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})();
-</script></body></html>
+</script><script src="/yatrio-assistant.js" defer></script>
+</body></html>
