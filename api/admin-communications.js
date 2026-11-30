@@ -32,7 +32,7 @@ export default async function(req,res){
   const id=String(req.body.ticket_id||"");if(!/^[0-9a-f-]{36}$/i.test(id))return res.status(400).json({error:"Invalid ticket."});
   const actor=String(req.user?.id||"admin"),q=await db.query("UPDATE support_tickets SET assigned_admin=$2,updated_at=now() WHERE id=$1 RETURNING id,assigned_admin,status",[id,actor]);
   if(!q.rows.length)return res.status(404).json({error:"Support ticket not found."});
-  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_assigned','passenger_ticket',$2,'',jsonb_build_object('assigned_admin',$3))",[actor,id,actor]);
+  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_assigned','passenger_ticket',$2,'',jsonb_build_object('assigned_admin',$3::text))",[actor,id,actor]);
   return res.json({ticket:q.rows[0],message:"Ticket assigned to you."});
  }
  // Temporary QA cleanup endpoint removed after verification.
@@ -51,7 +51,7 @@ export default async function(req,res){
   if(!/^[0-9a-f-]{36}$/i.test(id)||!["open","in_progress","resolved"].includes(status))return res.status(400).json({error:"Choose a valid ticket status."});
   const q=await db.query("UPDATE support_tickets SET status=$2,updated_at=now(),resolved_at=CASE WHEN $2='resolved' THEN now() ELSE NULL END,assigned_admin=$3 WHERE id=$1 RETURNING id,status",[id,status,String(req.user?.id||"admin")]);
   if(!q.rows.length)return res.status(404).json({error:"Support ticket not found."});
-  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_status_changed','passenger_ticket',$2,'',jsonb_build_object('status',$3))",[String(req.user?.id||"admin"),id,status]);
+  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_status_changed','passenger_ticket',$2,'',jsonb_build_object('status',$3::text))",[String(req.user?.id||"admin"),id,status]);
   return res.json({ticket:q.rows[0]});
  }
  if(action==="retry_email"){
