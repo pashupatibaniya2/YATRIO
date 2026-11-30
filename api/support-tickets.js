@@ -17,8 +17,9 @@ export default async function(req,res){
   if(type&&!["bus","marketplace"].includes(type))return res.status(400).json({error:"Invalid booking type."});
   if(id&&!uuid(id))return res.status(400).json({error:"Invalid booking reference."});
   if(type&&id){const q=type==="bus"?await db.query("SELECT id FROM bookings WHERE id=$1 AND customer_user_id=$2",[id,uid]):await db.query("SELECT id FROM marketplace_bookings WHERE id=$1 AND user_id=$2",[id,uid]);if(!q.rows.length)return res.status(404).json({error:"That booking is not in your account."});}
+  const operatorLink=await db.query("SELECT id FROM operator_users WHERE user_id=$1 LIMIT 1",[uid]);const senderRole=operatorLink.rows.length?"operator":"traveller";
   const t=await db.query("INSERT INTO support_tickets(user_id,subject,category,booking_type,booking_id) VALUES($1,$2,$3,$4,$5) RETURNING id,subject,status,created_at",[uid,subject,category,type,id]);
-  await db.query("INSERT INTO support_ticket_messages(ticket_id,user_id,sender_user_id,sender_role,body) VALUES($1,$2,$2,'traveller',$3)",[t.rows[0].id,uid,body]);
+  await db.query("INSERT INTO support_ticket_messages(ticket_id,user_id,sender_user_id,sender_role,body) VALUES($1,$2,$2,$3,$4)",[t.rows[0].id,uid,senderRole,body]);
   return res.status(201).json({ticket:t.rows[0],message:"Support request created."});
  }
  if(action==="reply"){
