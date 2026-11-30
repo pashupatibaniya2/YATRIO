@@ -198,3 +198,7 @@ write = "own"
 [db.tables.community_journey_reports]
 read = "own"
 write = "own"
+
+[db.tables.account_deletion_requests]
+read = "own"
+write = "own"
