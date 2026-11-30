@@ -11,13 +11,22 @@ export default async function(req,res){
    const m=await db.query("SELECT id,sender_user_id,sender_role,body,created_at FROM support_ticket_messages WHERE ticket_id=$1 ORDER BY created_at ASC LIMIT 300",[ticketId]);
    return res.json({ticket:t.rows[0],messages:m.rows});
   }
-  const [tickets,emails]=await Promise.all([
-   db.query("SELECT t.id,t.user_id,t.subject,t.category,t.priority,t.status,t.booking_type,t.booking_id,t.created_at,t.updated_at,(SELECT body FROM support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS latest_message,(SELECT sender_role FROM support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS latest_sender FROM support_tickets t ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END,t.updated_at DESC LIMIT 150"),
-   db.query("SELECT id,booking_ref,event_type,title,recipient_email,email_status,email_error,retry_count,last_retry_at,created_at FROM booking_notifications WHERE email_status='failed' ORDER BY created_at DESC LIMIT 100")
+  const status=String(req.query.status||"").slice(0,30),category=String(req.query.category||"").slice(0,40),priority=String(req.query.priority||"").slice(0,20),search=String(req.query.q||"").trim().slice(0,100);
+  const [tickets,emails,metrics]=await Promise.all([
+   db.query("SELECT t.id,t.user_id,t.subject,t.category,t.priority,t.status,t.booking_type,t.booking_id,t.assigned_admin,t.created_at,t.updated_at,(SELECT body FROM support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS latest_message,(SELECT sender_role FROM support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS latest_sender,(SELECT count(*)::int FROM support_ticket_messages m WHERE m.ticket_id=t.id) AS message_count,(SELECT min(m.created_at) FROM support_ticket_messages m WHERE m.ticket_id=t.id AND m.sender_role='admin') AS first_admin_reply_at FROM support_tickets t WHERE ($1='' OR t.status=$1) AND ($2='' OR t.category=$2) AND ($3='' OR t.priority=$3) AND ($4='' OR t.subject ILIKE '%'||$4||'%' OR t.user_id ILIKE '%'||$4||'%' OR EXISTS(SELECT 1 FROM support_ticket_messages sm WHERE sm.ticket_id=t.id AND sm.body ILIKE '%'||$4||'%')) ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END,t.updated_at DESC LIMIT 200",[status,category,priority,search]),
+   db.query("SELECT id,booking_ref,event_type,title,recipient_email,email_status,email_error,retry_count,last_retry_at,created_at FROM booking_notifications WHERE email_status='failed' ORDER BY created_at DESC LIMIT 100"),
+   db.query("SELECT count(*) FILTER(WHERE status='open')::int AS open,count(*) FILTER(WHERE status='in_progress')::int AS in_progress,count(*) FILTER(WHERE status='resolved')::int AS resolved,count(*) FILTER(WHERE status<>'resolved' AND priority IN ('urgent','high'))::int AS high_priority,count(*) FILTER(WHERE status<>'resolved' AND created_at<now()-interval '24 hours')::int AS older_than_24h,(SELECT round(avg(extract(epoch FROM (first_reply.reply_at-t.created_at))/60)::numeric,1) FROM support_tickets t CROSS JOIN LATERAL(SELECT min(created_at) AS reply_at FROM support_ticket_messages WHERE ticket_id=t.id AND sender_role='admin') first_reply WHERE first_reply.reply_at IS NOT NULL) AS avg_first_reply_minutes FROM support_tickets")
   ]);
-  return res.json({tickets:tickets.rows,failed_emails:emails.rows});
+  return res.json({tickets:tickets.rows,failed_emails:emails.rows,metrics:metrics.rows[0],filters:{status,category,priority,q:search}});
  }
  const action=String(req.body?.action||"");
+ if(action==="assign_ticket"){
+  const id=String(req.body.ticket_id||"");if(!/^[0-9a-f-]{36}$/i.test(id))return res.status(400).json({error:"Invalid ticket."});
+  const actor=String(req.user?.id||"admin"),q=await db.query("UPDATE support_tickets SET assigned_admin=$2,updated_at=now() WHERE id=$1 RETURNING id,assigned_admin,status",[id,actor]);
+  if(!q.rows.length)return res.status(404).json({error:"Support ticket not found."});
+  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_assigned','passenger_ticket',$2,'',jsonb_build_object('assigned_admin',$3))",[actor,id,actor]);
+  return res.json({ticket:q.rows[0],message:"Ticket assigned to you."});
+ }
  // Temporary QA cleanup endpoint removed after verification.
  if(action==="reply_ticket"){
   const id=String(req.body.ticket_id||""),body=String(req.body.body||"").trim();
