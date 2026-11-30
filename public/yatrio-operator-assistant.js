@@ -8,7 +8,7 @@ root.querySelector("#yo-launch").onclick=()=>{panel.classList.add("open");input.
 let kb=null;const kbReady=fetch("/yatrio-knowledge.json").then(r=>r.ok?r.json():null).then(x=>kb=x).catch(()=>null);
 function rank(q,items){const s=q.toLowerCase();return items.map(x=>({x,n:x.keywords.reduce((n,k)=>n+(s.includes(k.toLowerCase())?Math.max(2,k.length):0),0)})).filter(z=>z.n>0).sort((a,b)=>b.n-a.n)[0]?.x}
 async function answer(q){const s=q.toLowerCase();
-if(/my application|my verification|my documents|my operator status|my fleet|my buses|my schedules|my departures|account status|मेरो आवेदन|मेरो कागजात|मेरो अपरेटर|मेरो बस|मेरो तालिका/.test(s)){
+if(/my application|my verification|my documents|my operator status|my fleet|my buses|my schedules|my departures|account status|\\bmy\\b.*\\b(status|progress|application|verification|documents|fleet|buses|schedules|departures)\\b|मेरो आवेदन|मेरो कागजात|मेरो अपरेटर|मेरो बस|मेरो तालिका/.test(s)){
  try{
   const r=await fetch("/api/assistant-account-context");const d=await r.json();
   if(r.status===401)return{t:"Please sign in to the YATRIO operator portal. I can only show status linked to your own account.",links:[["Sign in to operator portal","/operator.html"],["Support","/support.html"]]};
