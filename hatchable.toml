@@ -58,6 +58,11 @@ write = "own"
 read = "own"
 write = "own"
 
+[db.tables.bookings]
+read = "own"
+write = "own"
+owner_column = "customer_user_id"
+
 [db.tables.booking_notifications]
 read = "own"
 write = "own"
