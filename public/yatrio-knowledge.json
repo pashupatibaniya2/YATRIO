@@ -1,0 +1,530 @@
+{
+  "product": "YATRIO is a Nepal-first bus booking and travel discovery marketplace. It helps passengers discover destinations across all seven provinces, search routes, review bus services and seats when verified inventory exists, manage bookings, and contact support. It also provides an operator onboarding and fleet/schedule management workspace.",
+  "status": {
+    "destination_directory": "61 destinations across all seven provinces; destination listings and illustrations are travel discovery content, not proof of bus service.",
+    "bus_inventory": "Do not promise a bus or departure unless the live search result contains a verified future service. Demo/test results are not bookable.",
+    "operator_onboarding": "Applications are accepted, but each operator must pass document review before operator bus/schedule management is enabled.",
+    "payments": "Payment providers and settlement must be configured and verified separately. Never claim a payment succeeded unless YATRIO/provider status confirms it.",
+    "refunds": "Cancellation requests and refund records are separate from actual provider refund execution. Do not promise a refund completion date or say money has been sent without verified provider confirmation.",
+    "ai": "The current assistant is grounded rule-based support, not a generative AI model. Never claim it is an LLM."
+  },
+  "passenger_faqs": [
+    {
+      "keywords": [
+        "search",
+        "find bus",
+        "route",
+        "departure",
+        "schedule",
+        "bus available",
+        "ticket availability"
+      ],
+      "answer": "Enter your origin, destination and travel date in the YATRIO bus search. Review only services shown as verified with their departure, fare and seat availability. If the page labels results as demo/test data, they are not bookable tickets. A destination guide does not guarantee a bus route.",
+      "links": [
+        [
+          "Search buses",
+          "/#search"
+        ],
+        [
+          "Explore Nepal",
+          "/travel.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "destination",
+        "places",
+        "travel",
+        "map",
+        "province",
+        "where to visit",
+        "tourism"
+      ],
+      "answer": "YATRIO's destination directory covers 61 destinations across all seven provinces, with destination guides, highlights, maps and travel-planning ideas. Destination content helps plan a trip; it is not a statement that a bus service is operating there.",
+      "links": [
+        [
+          "All destinations",
+          "/travel.html"
+        ],
+        [
+          "Explore map",
+          "/explore.html"
+        ],
+        [
+          "Trip planner",
+          "/plan.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "book",
+        "booking",
+        "reserve",
+        "seat",
+        "ticket"
+      ],
+      "answer": "Search for a verified service, choose a departure and available seat, then follow the booking and payment steps. A seat hold or pending payment is not a confirmed ticket. Check My Trips for the authoritative booking and ticket status. Never share an OTP, password, wallet PIN or full card details in chat.",
+      "links": [
+        [
+          "Search buses",
+          "/#search"
+        ],
+        [
+          "My Trips",
+          "/my-trips.html"
+        ],
+        [
+          "Booking timeline",
+          "/booking-timeline.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "payment",
+        "khalti",
+        "esewa",
+        "fonepay",
+        "wallet",
+        "paid"
+      ],
+      "answer": "Use only the payment methods displayed in the live checkout. A booking is confirmed only after the payment provider's transaction is verified and YATRIO confirms the booking. Do not send money to a personal account or share wallet PINs/OTPs. If a payment is pending or failed, check My Trips and contact support with the booking reference; do not retry repeatedly until you understand the transaction status.",
+      "links": [
+        [
+          "My Trips",
+          "/my-trips.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "cancel",
+        "cancellation",
+        "refund",
+        "money back",
+        "reschedule"
+      ],
+      "answer": "Open My Trips, select the relevant booking and review the cancellation option and policy attached to that service. Eligibility and any fee depend on the applicable policy and time before departure. A cancellation request, an approved refund record and money actually returned by the payment provider are different stages. YATRIO support can help investigate a case.",
+      "links": [
+        [
+          "My Trips",
+          "/my-trips.html"
+        ],
+        [
+          "Cancellation policy",
+          "/cancellation-policy.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "booking status",
+        "pnr",
+        "my ticket",
+        "ticket status",
+        "reservation status"
+      ],
+      "answer": "For privacy, booking-specific details are available only after signing in. Open My Trips or the booking timeline. The assistant cannot disclose another traveller's reservation or verify identity from chat.",
+      "links": [
+        [
+          "My Trips",
+          "/my-trips.html"
+        ],
+        [
+          "Booking timeline",
+          "/booking-timeline.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "support",
+        "complaint",
+        "human",
+        "agent",
+        "contact",
+        "problem",
+        "issue"
+      ],
+      "answer": "Create a support ticket through YATRIO Support and include your booking reference and a concise description. Do not include passwords, OTPs, wallet PINs or full payment-card details. For an urgent travel-day issue, use the contact information shown in your booking or official support page.",
+      "links": [
+        [
+          "Support centre",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "share trip",
+        "live location",
+        "tracking",
+        "gps",
+        "location"
+      ],
+      "answer": "YATRIO has trip-sharing and passenger location features where enabled. Location sharing requires the relevant user consent and device permissions; it is not a guarantee of continuous GPS coverage. Do not assume a vehicle is being tracked unless the trip page shows an active location update.",
+      "links": [
+        [
+          "Bus live page",
+          "/bus-live.html"
+        ],
+        [
+          "Share a trip",
+          "/shared-trip.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "community",
+        "photo",
+        "story",
+        "review",
+        "rating"
+      ],
+      "answer": "YATRIO includes community journey content and passenger feedback features. Treat community photos and reviews as user-submitted content, not official operator certification or a guarantee of service quality. Report suspicious or inappropriate content through support.",
+      "links": [
+        [
+          "Community",
+          "/community.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    }
+  ],
+  "operator_faqs": [
+    {
+      "keywords": [
+        "apply",
+        "register",
+        "registration",
+        "join",
+        "partner",
+        "onboard",
+        "application"
+      ],
+      "answer": "To join YATRIO, start at Become a Partner or the Operator Portal. Submit the company and authorised contact details, then complete the required document uploads. An application is pending until YATRIO reviews it. Do not promise a fixed approval time or commercial commission; discuss commercial terms directly with YATRIO.",
+      "links": [
+        [
+          "Apply to become a partner",
+          "/become-a-partner.html"
+        ],
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Pilot onboarding kit",
+          "/operator-pilot-kit.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "documents",
+        "document",
+        "verification",
+        "license",
+        "pan",
+        "vat",
+        "registration certificate",
+        "id"
+      ],
+      "answer": "Four required operator documents are reviewed: business registration, PAN/VAT, transport license and authorised contact ID. Upload a clear, valid PDF, JPG, PNG or WEBP file up to 5 MB for each category. Uploaded documents enter pending review; replacing an approved document can return the operator to pending status. Only YATRIO reviewers can approve documents. Never upload documents in public chat.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Onboarding checklist",
+          "/operator-pilot-kit.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "approved",
+        "approval",
+        "pending",
+        "activate",
+        "activation",
+        "why cannot publish"
+      ],
+      "answer": "Bus and schedule management is available only to an approved operator account. All four required documents must be approved; submitting an application or uploading files alone does not activate publishing. Check each document's review status in the operator portal and respond to any review note.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Pilot checklist",
+          "/operator-pilot-kit.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "bus",
+        "fleet",
+        "vehicle",
+        "add bus",
+        "capacity",
+        "registration number"
+      ],
+      "answer": "After approval, add each vehicle in the operator portal with its bus name, registration number, bus type and capacity (4–80 seats). Confirm the vehicle details and seat configuration carefully. The system creates seat records from the capacity; use the seat-layout designer to configure the actual cabin layout. Do not use sample/demo bus images as proof of your fleet.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Fleet showroom",
+          "/fleet-showroom.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "photo",
+        "images",
+        "fleet photo",
+        "bus pictures",
+        "upload photo"
+      ],
+      "answer": "Upload genuine, current photos of the actual vehicle: clear exterior views and interior/seating views are useful. Avoid stock photos, another operator's bus, edited registration plates or misleading amenities. Fleet photos may require review and approval before appearing as verified images. Illustrative photos in YATRIO demo pages are not real partner vehicles.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Fleet image guidance",
+          "/admin-bus-images.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "driver",
+        "conductor",
+        "staff"
+      ],
+      "answer": "Use the operator portal's driver management area to maintain the driver details required for your service. Keep identity, licence and contact details accurate and current. Never share a driver's sensitive identity documents in public chat; submit them only through the designated authenticated workflow when requested.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Pilot kit",
+          "/operator-pilot-kit.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "route",
+        "terminal",
+        "origin",
+        "destination",
+        "city",
+        "route list"
+      ],
+      "answer": "Choose the correct route from YATRIO's route catalogue when creating a departure. Confirm origin and destination terminals, route direction and any agreed stops with YATRIO before publishing. If the route is missing or ambiguous, contact support rather than selecting a different route or creating misleading information.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "schedule",
+        "departure",
+        "arrival",
+        "publish",
+        "timetable",
+        "fare",
+        "price"
+      ],
+      "answer": "Only approved operators can manage bus schedules. Select an active bus and valid route, enter a future departure, a later arrival and a positive fare. Schedule creation generates seat inventory from the bus's configured seats. Check dates, local Nepal time, terminals, fare and capacity before publishing. A schedule in the operator portal should not be described as publicly bookable until the passenger search confirms it.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Pilot checklist",
+          "/operator-pilot-kit.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "seat",
+        "inventory",
+        "layout",
+        "seat plan",
+        "2x2",
+        "sleeper",
+        "sofa"
+      ],
+      "answer": "Configure the seat layout to match the real vehicle: seat numbers, rows, columns, deck and seat type (standard, sofa or sleeper). Confirm total seats match vehicle capacity. Schedule inventory is created from the bus seats. Never promise a seat until the live booking inventory shows it as available; held or booked seats must not be reassigned informally.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "booking request",
+        "passenger",
+        "customer",
+        "booking management",
+        "bookings"
+      ],
+      "answer": "Use the authenticated operator workspace to review only bookings assigned to your operator. Protect passenger information and use it only to fulfil the trip. Do not ask customers to send passwords, OTPs or wallet PINs. Escalate payment mismatches, duplicate bookings, disputed cancellations or passenger safety incidents to YATRIO support.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "cancel schedule",
+        "cancel trip",
+        "cancellation policy",
+        "refund passenger"
+      ],
+      "answer": "If a departure has held or booked seats, do not change its route or timing. Follow the cancellation workflow and contact YATRIO support for affected passengers. Operator-side cancellation records do not themselves send a payment-provider refund. Never tell a passenger their refund has been paid until provider confirmation is available.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Operator cancellation policy",
+          "/operator-cancellation-policy.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "payment settlement",
+        "commission",
+        "payout",
+        "wallet integration",
+        "khalti",
+        "esewa",
+        "fonepay"
+      ],
+      "answer": "Payment acceptance and operator settlement depend on separate provider credentials, merchant approval, callback verification and reconciliation. Do not assume that operator approval means live payments are enabled. YATRIO has not published a guaranteed commission or payout timeline in this help assistant; confirm commercial and settlement terms with YATRIO directly.",
+      "links": [
+        [
+          "Support",
+          "/support.html"
+        ],
+        [
+          "Operator portal",
+          "/operator.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "gps",
+        "live location",
+        "tracking",
+        "driver location"
+      ],
+      "answer": "Live location features require a real trip, the appropriate operator/driver access, device GPS permission and an active location update. A map or demo screen is not proof that a bus is currently tracked. Obtain required consent and follow YATRIO's privacy controls.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Bus live page",
+          "/bus-live.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "referral",
+        "refer",
+        "invite operator"
+      ],
+      "answer": "YATRIO has an operator referral programme and referral links where enabled in the operator workspace. Referral clicks or a lead do not mean the referred company has applied, been contacted, verified or approved. Do not promise a referral reward unless current terms are confirmed by YATRIO.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Become a partner",
+          "/become-a-partner.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "partner dashboard",
+        "hotel",
+        "stay",
+        "ride",
+        "experience",
+        "listing"
+      ],
+      "answer": "YATRIO also has a separate partner workspace for non-bus services such as stays, local rides/transfers and tours/experiences. Approved partners can create draft listings and publish availability. These listings and bookings are distinct from bus schedules and bus tickets.",
+      "links": [
+        [
+          "Partner workspace",
+          "/partner-dashboard.html"
+        ],
+        [
+          "Become a partner",
+          "/become-a-partner.html"
+        ]
+      ]
+    }
+  ],
+  "safety_rules": [
+    "Never claim demo data is a real departure, booking, operator, vehicle, review or payment.",
+    "Never disclose private booking, passenger, operator, identity-document or admin information in chat.",
+    "Never ask for passwords, OTPs, wallet PINs, full card numbers or secret API keys.",
+    "Do not promise operator approval, a departure, refund, payout, payment integration or support response time unless confirmed in the live system.",
+    "Escalate safety incidents, payment disputes, account access issues and suspected fraud to YATRIO Support."
+  ]
+}

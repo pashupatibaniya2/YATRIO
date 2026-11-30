@@ -217,4 +217,4 @@ document.querySelectorAll('.tabs .tab[data-tab]').forEach(b=>b.onclick=()=>{docu
 (function trackReferralLanding(){const params=new URLSearchParams(location.search),code=(params.get('ref')||'').trim().toUpperCase();if(!code)return;try{let key=sessionStorage.getItem('yatrio_ref_visitor');if(!key){key=crypto.randomUUID().replace(/-/g,'');sessionStorage.setItem('yatrio_ref_visitor',key)}fetch('/api/operator-referral-clicks',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,visitor_key:key,campaign:params.get('utm_campaign')||'operator-referral'})}).catch(()=>{})}catch(e){}}
 )();
 load();
-</script><script src="/busexterior3d.js" defer></script><script src="/yatrio-motion.js" defer></script></body></html>
+</script><script src="/busexterior3d.js" defer></script><script src="/yatrio-motion.js" defer></script><script src="/yatrio-operator-assistant.js" defer></script></body></html>
