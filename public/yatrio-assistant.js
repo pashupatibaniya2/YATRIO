@@ -21,6 +21,18 @@ function dateTomorrow(){const d=new Date();d.setDate(d.getDate()+1);return d.get
 function route(q){const m=q.match(/(?:from\s+)?([a-z][a-z .'-]{1,35}?)\s+(?:to|→|->)\s+([a-z][a-z .'-]{1,35}?)(?:\s+(?:on|tomorrow|today|next|for)\b|[?.!,]|$)/i);if(!m)return null;let d="";if(/\btomorrow\b/i.test(q))d=dateTomorrow();else if(/\btoday\b/i.test(q)){const x=new Date();d=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}else{const x=q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);if(x)d=x[1]}return{from:m[1].trim(),to:m[2].trim(),date:d}}
 async function answer(q){const s=q.toLowerCase();
 const nepali=/[\u0900-\u097f]/.test(q)||preferredLanguage==="ne";
+if(/my booking|my ticket|booking status|ticket status|reservation status|my trips|my pnr|pnr|मेरो बुकिङ|मेरो टिकट|बुकिङ स्थिति|टिकट स्थिति/.test(s)){
+ const ref=(q.match(/\bYT[A-Z0-9]{6,20}\b/i)||[])[0]||"";
+ try{
+  const r=await fetch("/api/assistant-account-context"+(ref?"?booking_ref="+encodeURIComponent(ref):""));
+  const d=await r.json();
+  if(r.status===401)return{t:"Please sign in to YATRIO first. I can only look up bookings belonging to your own account.",links:[{label:"Sign in",href:url("/login.html")},{label:"My Trips",href:url("/my-trips.html")}]};
+  if(!r.ok)throw new Error(d.error||"Account lookup failed");
+  if(!d.bookings?.length)return{t:"I couldn’t find a bus booking in your signed-in YATRIO account yet. If you booked a marketplace stay or experience, open My Trips to review that booking. I cannot look up another traveller’s reservation.",links:[{label:"My Trips",href:url("/my-trips.html")},{label:"Support",href:url("/support.html")}]};
+  const lines=d.bookings.map(b=>{const status=({awaiting_payment:"Awaiting payment — not a confirmed ticket",confirmed:"Confirmed",cancelled:"Cancelled",expired:"Expired"})[b.status]||String(b.status||"Status unavailable");const when=b.departure_at?new Date(b.departure_at).toLocaleString():"Departure time unavailable";return b.booking_ref+" · "+b.origin+" → "+b.destination+" · "+status+" · "+when+(b.total_amount!=null?" · NPR "+b.total_amount:"")}).join("\n");
+  return{t:"Here is the booking information linked to your signed-in account:\n"+lines+"\nFor the latest ticket and payment details, open My Trips. A pending or unpaid reservation is not a confirmed ticket.",links:[{label:"Open My Trips",href:url("/my-trips.html")},{label:"Booking timeline",href:url("/booking-timeline.html")},{label:"Support",href:url("/support.html")}]};
+ }catch(e){return{t:"I couldn’t retrieve your account details right now. Please open My Trips or contact support; I won’t guess your booking status.",links:[{label:"My Trips",href:url("/my-trips.html")},{label:"Support",href:url("/support.html")}]}}
+}
 if(nepali){
  const aliases=[["काठमाडौं","Kathmandu"],["काठमाण्डौ","Kathmandu"],["पोखरा","Pokhara"],["चितवन","Chitwan"],["भरतपुर","Bharatpur"],["लुम्बिनी","Lumbini"],["बुटवल","Butwal"],["भैरहवा","Bhairahawa"],["बिराटनगर","Biratnagar"],["विराटनगर","Biratnagar"],["धरान","Dharan"],["इटहरी","Itahari"],["जनकपुर","Janakpur"],["हेटौंडा","Hetauda"],["नेपालगञ्ज","Nepalgunj"],["धनगढी","Dhangadhi"],["इलाम","Ilam"],["बर्दिबास","Bardibas"],["दमौली","Damauli"],["तानसेन","Tansen"],["काकडभिट्टा","Kakarbhitta"]];
  const found=aliases.filter(([n])=>q.includes(n));
