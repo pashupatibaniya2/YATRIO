@@ -25,7 +25,7 @@ export default async function(req,res){
   const escalationId=String(req.body.escalation_id||"");if(!/^[0-9a-f-]{36}$/i.test(escalationId))return res.status(400).json({error:"Invalid escalation."});
   const actor=String(req.user?.id||"admin"),q=await db.query("UPDATE support_ticket_escalations SET acknowledged_by=$2,acknowledged_at=now() WHERE id=$1 AND acknowledged_at IS NULL RETURNING id,ticket_id,escalation_level,acknowledged_at",[escalationId,actor]);
   if(!q.rows.length)return res.status(404).json({error:"Escalation not found or already acknowledged."});
-  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_escalation_acknowledged','passenger_ticket',$2,'',jsonb_build_object('escalation_level',$3,'escalation_id',$4))",[actor,String(q.rows[0].ticket_id),q.rows[0].escalation_level,escalationId]);
+  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_escalation_acknowledged','passenger_ticket',$2,'',jsonb_build_object('escalation_level',$3::text,'escalation_id',$4::text))",[actor,String(q.rows[0].ticket_id),q.rows[0].escalation_level,escalationId]);
   return res.json({escalation:q.rows[0],message:"Escalation marked as reviewed."});
  }
  if(action==="assign_ticket"){
