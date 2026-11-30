@@ -20,7 +20,7 @@ if(langButton)langButton.addEventListener("click",()=>{preferredLanguage=preferr
 function dateTomorrow(){const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function route(q){const m=q.match(/(?:from\s+)?([a-z][a-z .'-]{1,35}?)\s+(?:to|→|->)\s+([a-z][a-z .'-]{1,35}?)(?:\s+(?:on|tomorrow|today|next|for)\b|[?.!,]|$)/i);if(!m)return null;let d="";if(/\btomorrow\b/i.test(q))d=dateTomorrow();else if(/\btoday\b/i.test(q)){const x=new Date();d=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}else{const x=q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);if(x)d=x[1]}return{from:m[1].trim(),to:m[2].trim(),date:d}}
 async function answer(q){const s=q.toLowerCase();
-const nepali=/[\\u0900-\\u097f]/.test(q)||preferredLanguage==="ne";
+const nepali=/[\u0900-\u097f]/.test(q)||preferredLanguage==="ne";
 if(nepali){
  const aliases=[["काठमाडौं","Kathmandu"],["काठमाण्डौ","Kathmandu"],["पोखरा","Pokhara"],["चितवन","Chitwan"],["भरतपुर","Bharatpur"],["लुम्बिनी","Lumbini"],["बुटवल","Butwal"],["भैरहवा","Bhairahawa"],["बिराटनगर","Biratnagar"],["विराटनगर","Biratnagar"],["धरान","Dharan"],["इटहरी","Itahari"],["जनकपुर","Janakpur"],["हेटौंडा","Hetauda"],["नेपालगञ्ज","Nepalgunj"],["धनगढी","Dhangadhi"],["इलाम","Ilam"],["बर्दिबास","Bardibas"],["दमौली","Damauli"],["तानसेन","Tansen"],["काकडभिट्टा","Kakarbhitta"]];
  const found=aliases.filter(([n])=>q.includes(n));
