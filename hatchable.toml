@@ -114,6 +114,10 @@ schedule = "0 * * * *"
 path = "/api/expire-passenger-trip-locations"
 schedule = "0 * * * *"
 
+[[cron]]
+path = "/api/jobs/escalate-support-tickets"
+schedule = "0 * * * *"
+
 [[secret]]
 name = "KHALTI_LIVE_SECRET_KEY"
 required = false
