@@ -45,6 +45,7 @@ footer{color:var(--muted);font-size:12px;margin:20px 0}
 <div class="stage"><div class="number">6</div><div><h3>Cancellation and refund exercise</h3><p>Test cancellation rules, approval, provider refund reference and seat release.</p><span class="status blocked">Requires live test</span></div></div>
 </div>
 <section class="panel"><h2>Operator-by-operator readiness</h2><div id="operators"><p class="note">Loading operator records…</p></div><p class="note">Four approved documents are required for operator verification. Fleet photos must be approved before public display. Only active buses and future scheduled departures are discoverable.</p></section>
+<section class="panel"><h2>Payment provider configuration</h2><div id="paymentProviders"><p class="note">Checking server-side credential presence…</p></div><p class="note">This check reports only whether required credentials are present. It never displays secret values and does not prove merchant approval or successful live transactions.</p></section>
 <section class="panel"><h2>Operational test links</h2><div class="actions">
 <a class="btn" href="/admin-verified-operators.html">Operator verification</a><a class="btn" href="/admin-bus-images.html">Fleet photo review</a><a class="btn" href="/admin-payments.html">Payment reconciliation</a><a class="btn" href="/admin-cancellations.html">Cancellation reviews</a><a class="btn" href="/operator.html">Operator portal</a><a class="btn" href="/travel.html">Passenger search</a><a class="btn" href="/cancellation-policy.html">Public cancellation policy</a>
 </div></section>
@@ -66,6 +67,8 @@ async function load(){
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(r.status===401||r.status===403?"Administrator sign-in is required to view pilot readiness.":(d.error||"Readiness service returned HTTP "+r.status));
   const s=d.summary||{},ops=Array.isArray(d.operators)?d.operators:[];
+  const pc=d.payment_config||{};const providers=[["Khalti",pc.khalti?.configured,["Live secret key"]],["eSewa",pc.esewa?.configured,["Product code","Signing secret"]],["Fonepay",pc.fonepay?.configured,["Merchant code","Signing secret","API username","API password"]]];
+  el("paymentProviders").innerHTML=providers.map(p=>'<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f3"><div><strong>'+p[0]+'</strong><div class="note">Required: '+p[2].join(" · ")+'</div></div>'+status(p[1]?"Credentials present":"Credentials missing",p[1]?"ready":"blocked")+'</div>').join("");
   const vals=[s.operators_approved,s.pending_documents,s.active_buses,s.future_departures,s.successful_payments];
   const labels=["Approved operators","Pending documents","Active buses","Future departures","Successful payments"];
   el("metrics").innerHTML=vals.map((v,i)=>'<div class="metric"><small>'+labels[i]+'</small><b>'+n(v)+'</b></div>').join("");

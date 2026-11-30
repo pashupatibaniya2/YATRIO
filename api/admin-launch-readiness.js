@@ -1,8 +1,8 @@
-import { db } from "hatchable";
+import { db, config } from "hatchable";
 export const access="admin";
 export const methods=["GET"];
 export default async function(req,res){
- const [summary,operators]=await Promise.all([
+ const [summary,operators,khaltiKey,esewaCode,esewaKey,foneMerchant,foneSecret,foneUser,fonePass]=await Promise.all([
   db.query(`SELECT
    (SELECT count(*)::int FROM operators) AS operators_total,
    (SELECT count(*)::int FROM operators WHERE status='approved') AS operators_approved,
@@ -28,7 +28,9 @@ export default async function(req,res){
    (SELECT count(*)::int FROM schedules s JOIN buses b ON b.id=s.bus_id WHERE b.operator_id=o.id AND s.status='scheduled' AND s.departure_at>now() AND EXISTS(SELECT 1 FROM schedule_driver_assignments a WHERE a.schedule_id=s.id)) AS departures_with_driver,
    (SELECT count(*)::int FROM bookings bk JOIN schedules s ON s.id=bk.schedule_id JOIN buses b ON b.id=s.bus_id WHERE b.operator_id=o.id) AS bookings_total,
    (SELECT count(*)::int FROM payment_transactions pt JOIN bookings bk ON pt.booking_id=bk.id WHERE pt.booking_type='bus' AND pt.status='succeeded' AND bk.operator_id=o.id) AS successful_payments
-   FROM operators o ORDER BY o.created_at DESC`)
+   FROM operators o ORDER BY o.created_at DESC`),
+  config.get("KHALTI_LIVE_SECRET_KEY"),config.get("ESEWA_PRODUCT_CODE"),config.get("ESEWA_SECRET_KEY"),config.get("FONEPAY_MERCHANT_CODE"),config.get("FONEPAY_SECRET_KEY"),config.get("FONEPAY_USERNAME"),config.get("FONEPAY_PASSWORD")
  ]);
- return res.json({generated_at:new Date().toISOString(),summary:summary.rows[0],operators:operators.rows,notes:{approval:"Operators require all four approved documents.",photos:"Fleet photos are hidden from travellers until approved.",publishing:"Only active buses and future scheduled departures can be discoverable.",payments:"Payment readiness is not established by bookings alone; provider credentials and successful live callbacks must be verified."}});
+ const payment_config={khalti:{configured:!!khaltiKey},esewa:{configured:!!esewaCode&&!!esewaKey,product_code_configured:!!esewaCode,secret_configured:!!esewaKey},fonepay:{configured:!!foneMerchant&&!!foneSecret&&!!foneUser&&!!fonePass,merchant_configured:!!foneMerchant,secret_configured:!!foneSecret,username_configured:!!foneUser,password_configured:!!fonePass}};
+ return res.json({generated_at:new Date().toISOString(),summary:summary.rows[0],operators:operators.rows,payment_config,notes:{approval:"Operators require all four approved documents.",photos:"Fleet photos are hidden from travellers until approved.",publishing:"Only active buses and future scheduled departures can be discoverable.",payments:"Payment readiness is not established by bookings alone; provider credentials and successful live callbacks must be verified."}});
 }
