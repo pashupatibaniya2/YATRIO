@@ -20,7 +20,10 @@ export default async function(req,res){
   const operatorLink=await db.query("SELECT id FROM operator_users WHERE user_id=$1 LIMIT 1",[uid]);const senderRole=operatorLink.rows.length?"operator":"traveller";
   const t=await db.query("INSERT INTO support_tickets(user_id,subject,category,booking_type,booking_id) VALUES($1,$2,$3,$4,$5) RETURNING id,subject,status,created_at",[uid,subject,category,type,id]);
   await db.query("INSERT INTO support_ticket_messages(ticket_id,user_id,sender_user_id,sender_role,body) VALUES($1,$2,$2,$3,$4)",[t.rows[0].id,uid,senderRole,body]);
-  return res.status(201).json({ticket:t.rows[0],message:"Support request created."});
+  const safetySignal=category==="safety"||/(accident|injur|emergency|unsafe|assault|harass|stranded|missing person|threat)/i.test(subject+" "+body);
+  const urgentPayment=category==="payment"&&/(urgent|fraud|unauthori[sz]ed|double charged|charged twice|money deducted|amount deducted|payment debited)/i.test(subject+" "+body);
+  if(safetySignal||urgentPayment){const reason=safetySignal?"Potential passenger safety concern — immediate human review required.":"Urgent payment complaint — immediate human review required.";await db.query("INSERT INTO support_ticket_escalations(ticket_id,escalation_level,reason) VALUES($1,'critical',$2) ON CONFLICT(ticket_id,escalation_level) DO NOTHING",[t.rows[0].id,reason]);}
+  return res.status(201).json({ticket:t.rows[0],message:"Support request created.",escalated:safetySignal||urgentPayment,escalation_level:safetySignal||urgentPayment?"critical":null});
  }
  if(action==="reply"){
   const id=String(req.body.ticket_id||"");if(!uuid(id)||body.length<1||body.length>3000)return res.status(400).json({error:"Write a message of 1–3,000 characters."});
