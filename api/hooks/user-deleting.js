@@ -1,4 +1,4 @@
-import { db } from "hatchable";
+import { db, storage } from "hatchable";
 
 export const access = "scheduler";
 export const methods = ["POST"];
@@ -15,6 +15,26 @@ export default async function(req,res) {
     return res.status(400).json({ error: "A valid platform deletion subject and mode are required." });
   }
   const tombstone = "deleted:" + userId;
+
+  // Collect every user-owned object key before removing the database index rows.
+  // Keep the queries narrowly scoped to the account being deleted.
+  const keyRows = await db.query(
+    "SELECT storage_key AS key FROM bus_fleet_images WHERE user_id=$1 " +
+    "UNION SELECT storage_key AS key FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1) " +
+    "UNION SELECT storage_key AS key FROM marketplace_listing_images WHERE user_id=$1 OR listing_id IN (SELECT id FROM marketplace_listings WHERE user_id=$1) " +
+    "UNION SELECT storage_key AS key FROM community_journeys WHERE user_id=$1 " +
+    "UNION SELECT avatar_storage_key AS key FROM traveller_profiles WHERE user_id=$1 AND avatar_storage_key IS NOT NULL AND avatar_storage_key<>''",
+    [userId]
+  );
+  const storageKeys = [...new Set(keyRows.rows.map(r => String(r.key || "")).filter(Boolean))];
+
+  // Delete objects first. If storage deletion fails, throw before changing DB rows:
+  // the platform aborts the identity-deletion ceremony and the owner can retry.
+  // Batches bound concurrency for accounts with many community uploads.
+  for (let i=0; i<storageKeys.length; i+=20) {
+    await Promise.all(storageKeys.slice(i,i+20).map(key => storage.del(key)));
+  }
+
   // Financial/booking records are retained in anonymised form; operational
   // account data, private messages, profile data and active sharing are removed.
   await db.transaction([
@@ -36,11 +56,11 @@ export default async function(req,res) {
     { sql: "DELETE FROM operator_drivers WHERE user_id=$1", params: [userId] },
     { sql: "DELETE FROM bus_live_locations WHERE user_id=$1 OR recorded_by=$1", params: [userId] },
     { sql: "DELETE FROM bus_fleet_images WHERE user_id=$1", params: [userId] },
-    { sql: "DELETE FROM operator_documents WHERE user_id=$1", params: [userId] },
+    { sql: "DELETE FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1)", params: [userId] },
     { sql: "DELETE FROM operator_users WHERE user_id=$1", params: [userId] },
     { sql: "UPDATE operators SET status='suspended',owner_user_id=NULL,phone=NULL,contact_name='Former account holder' WHERE owner_user_id=$1", params: [userId] },
     { sql: "UPDATE marketplace_availability SET status='inactive' WHERE user_id=$1", params: [userId] },
-    { sql: "DELETE FROM marketplace_listing_images WHERE user_id=$1", params: [userId] },
+    { sql: "DELETE FROM marketplace_listing_images WHERE user_id=$1 OR listing_id IN (SELECT id FROM marketplace_listings WHERE user_id=$1)", params: [userId] },
     { sql: "UPDATE marketplace_listings SET status='paused',user_id=$2,updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
     { sql: "UPDATE marketplace_providers SET status='suspended',user_id=$2,contact_name='Former account holder',phone='Removed',admin_note='',updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
     { sql: "DELETE FROM marketplace_provider_booking_actions WHERE user_id=$1", params: [userId] },
@@ -53,10 +73,12 @@ export default async function(req,res) {
     { sql: "UPDATE account_deletion_requests SET user_id=$2,email='deleted+'||md5($1)||'@invalid',reason='',admin_note='',status='completed',reviewed_at=now(),updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
     { sql: "DELETE FROM traveller_profiles WHERE user_id=$1", params: [userId] }
   ]);
+
   return res.json({
     ok: true,
     mode,
+    deleted_storage_objects: storageKeys.length,
     retained: ["anonymised bus booking and payment records","anonymised marketplace booking records","financial and cancellation audit records"],
-    removed: ["traveller profile and saved trips","notifications and private activity timeline","support and private message content","live location and trip-sharing tokens","community posts and reviews","operator/provider account access and active listings"]
+    removed: ["traveller profile and saved trips","notifications and private activity timeline","support and private message content","live location and trip-sharing tokens","community posts and reviews","operator/provider account access and active listings","user-owned uploaded documents, fleet photos, listing photos, community photos and avatar objects"]
   });
 }
