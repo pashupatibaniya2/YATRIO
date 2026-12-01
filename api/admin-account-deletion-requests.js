@@ -1,7 +1,7 @@
 import { db } from "hatchable";
 export const access="admin";
 export const methods=["GET","POST"];
-const STATES=["under_review","identity_verification_required","retention_review_required","awaiting_platform_action","withdrawn"];
+const STATES=["under_review","identity_verification_required","retention_review_required","awaiting_platform_action","withdrawn"]; // completed is set only by the platform deletion hook
 const clean=(v,n=500)=>String(v??"").trim().slice(0,n);
 export default async function(req,res){
  if(req.method==="GET"){

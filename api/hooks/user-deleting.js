@@ -50,7 +50,7 @@ export default async function(req,res) {
     { sql: "UPDATE bookings SET passenger_name='Deleted account',passenger_email=NULL,passenger_phone='Removed',customer_user_id=NULL WHERE customer_user_id=$1", params: [userId] },
     { sql: "UPDATE payment_transactions SET user_id=$2,provider_payload='{}'::jsonb,checkout_url=NULL,failure_reason=NULL,updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
     { sql: "UPDATE bus_cancellation_requests SET user_id=$2,reason='Account removed',admin_note='',updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
-    { sql: "UPDATE account_deletion_requests SET user_id=$2,email='deleted+'||md5($1)||'@invalid',reason='',admin_note='',updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
+    { sql: "UPDATE account_deletion_requests SET user_id=$2,email='deleted+'||md5($1)||'@invalid',reason='',admin_note='',status='completed',reviewed_at=now(),updated_at=now() WHERE user_id=$1", params: [userId,tombstone] },
     { sql: "DELETE FROM traveller_profiles WHERE user_id=$1", params: [userId] }
   ]);
   return res.json({
