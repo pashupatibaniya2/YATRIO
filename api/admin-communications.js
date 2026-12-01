@@ -43,7 +43,7 @@ export default async function(req,res){
   if(!t.rows.length)return res.status(404).json({error:"Support ticket not found."});
   await db.query("INSERT INTO support_ticket_messages(ticket_id,user_id,sender_user_id,sender_role,body) VALUES($1,$2,$3,'admin',$4)",[id,String(t.rows[0].user_id),String(req.user?.id||"admin"),body]);
   await db.query("UPDATE support_tickets SET status=CASE WHEN status='resolved' THEN 'resolved' ELSE 'in_progress' END,assigned_admin=$2,updated_at=now() WHERE id=$1",[id,String(req.user?.id||"admin")]);
-  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_reply','passenger_ticket',$2,'',jsonb_build_object('message_length',$3))",[String(req.user?.id||"admin"),id,body.length]);
+  await db.query("INSERT INTO operator_admin_audit(actor_user_id,action,target_type,target_id,reason,details) VALUES($1,'ticket_reply','passenger_ticket',$2,'',jsonb_build_object('message_length',$3::integer))",[String(req.user?.id||"admin"),id,body.length]);
   return res.status(201).json({message:"Reply sent to the ticket."});
  }
  if(action==="set_ticket_status"){

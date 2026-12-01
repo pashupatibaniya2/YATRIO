@@ -19,8 +19,9 @@ export default async function(req,res) {
   // Collect every user-owned object key before removing the database index rows.
   // Keep the queries narrowly scoped to the account being deleted.
   const keyRows = await db.query(
-    "SELECT storage_key AS key FROM bus_fleet_images WHERE user_id=$1 " +
-    "UNION SELECT storage_key AS key FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1) " +
+    "SELECT storage_key AS key FROM bus_fleet_images WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1) " +
+    "UNION SELECT storage_key AS key FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1) " +
+    "UNION SELECT seat_layout_config #>> '{vehicle,exterior,logo_storage_key}' AS key FROM buses WHERE operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1) AND COALESCE(seat_layout_config #>> '{vehicle,exterior,logo_storage_key}','')<>'' " +
     "UNION SELECT storage_key AS key FROM marketplace_listing_images WHERE user_id=$1 OR listing_id IN (SELECT id FROM marketplace_listings WHERE user_id=$1) " +
     "UNION SELECT storage_key AS key FROM community_journeys WHERE user_id=$1 " +
     "UNION SELECT avatar_storage_key AS key FROM traveller_profiles WHERE user_id=$1 AND avatar_storage_key IS NOT NULL AND avatar_storage_key<>''",
@@ -55,8 +56,9 @@ export default async function(req,res) {
     { sql: "DELETE FROM schedule_driver_assignments WHERE user_id=$1 OR driver_id IN (SELECT id FROM operator_drivers WHERE user_id=$1)", params: [userId] },
     { sql: "DELETE FROM operator_drivers WHERE user_id=$1", params: [userId] },
     { sql: "DELETE FROM bus_live_locations WHERE user_id=$1 OR recorded_by=$1", params: [userId] },
-    { sql: "DELETE FROM bus_fleet_images WHERE user_id=$1", params: [userId] },
-    { sql: "DELETE FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1)", params: [userId] },
+    { sql: "DELETE FROM bus_fleet_images WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1)", params: [userId] },
+    { sql: "DELETE FROM operator_documents WHERE user_id=$1 OR operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1)", params: [userId] },
+    { sql: "UPDATE buses SET seat_layout_config=jsonb_set(COALESCE(seat_layout_config,'{}'::jsonb),'{vehicle,exterior,logo_storage_key}','null'::jsonb,true) WHERE operator_id IN (SELECT operator_id FROM operator_users WHERE user_id=$1 UNION SELECT id FROM operators WHERE owner_user_id=$1) AND COALESCE(seat_layout_config #>> '{vehicle,exterior,logo_storage_key}','')<>''", params: [userId] },
     { sql: "DELETE FROM operator_users WHERE user_id=$1", params: [userId] },
     { sql: "UPDATE operators SET status='suspended',owner_user_id=NULL,phone=NULL,contact_name='Former account holder' WHERE owner_user_id=$1", params: [userId] },
     { sql: "UPDATE marketplace_availability SET status='inactive' WHERE user_id=$1", params: [userId] },

@@ -2,7 +2,7 @@ import { db } from "hatchable";
 export const access="user";
 export const methods=["GET","POST","PUT"];
 async function operator(uid){
- return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 UNION SELECT o.id,o.status FROM operators o WHERE o.owner_user_id=$1 LIMIT 1",[uid])).rows[0];
+ return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') UNION SELECT o.id,o.status FROM operators o WHERE o.owner_user_id=$1 LIMIT 1",[uid])).rows[0];
 }
 export default async function(req,res){
  const uid=String(req.user?.id||"");
