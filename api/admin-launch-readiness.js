@@ -5,7 +5,7 @@ export default async function(req,res){
  const [summary,operators,khaltiKey,esewaCode,esewaKey,foneMerchant,foneSecret,foneUser,fonePass]=await Promise.all([
   db.query(`SELECT
    (SELECT count(*)::int FROM operators) AS operators_total,
-   (SELECT count(*)::int FROM operators WHERE status='approved') AS operators_approved,
+   (SELECT count(*)::int FROM operators o WHERE o.status='approved' AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id)=4 AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id AND d.review_status='approved')=4) AS operators_approved,
    (SELECT count(*)::int FROM operator_documents WHERE review_status='pending') AS pending_documents,
    (SELECT count(*)::int FROM buses) AS buses_total,
    (SELECT count(*)::int FROM buses WHERE status='active') AS active_buses,
@@ -14,7 +14,7 @@ export default async function(req,res){
    (SELECT count(*)::int FROM schedules WHERE status='scheduled' AND departure_at>now()) AS future_departures,
    (SELECT count(*)::int FROM bookings) AS bookings_total,
    (SELECT count(*)::int FROM payment_transactions WHERE status='succeeded') AS successful_payments`),
-  db.query(`SELECT o.id,o.name,o.phone,o.status,o.created_at,
+  db.query(`SELECT o.id,o.name,o.phone,o.status,o.created_at,(o.description ILIKE '%sample operator for product demonstration%') AS is_demo,(o.status='approved' AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id)=4 AND (SELECT count(*) FROM operator_documents d WHERE d.operator_id=o.id AND d.review_status='approved')=4) AS verification_complete,
    (SELECT count(*)::int FROM operator_documents d WHERE d.operator_id=o.id) AS documents_total,
    (SELECT count(*)::int FROM operator_documents d WHERE d.operator_id=o.id AND d.review_status='approved') AS documents_approved,
    (SELECT count(*)::int FROM operator_documents d WHERE d.operator_id=o.id AND d.review_status='pending') AS documents_pending,

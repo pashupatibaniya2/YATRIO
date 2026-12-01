@@ -1,8 +1,8 @@
 INSERT INTO operators (name, slug, description, phone, status)
-SELECT 'Himalayan Express', 'himalayan-express', 'Sample operator for product demonstration', '+977-9800000001', 'approved'
+SELECT 'Himalayan Express', 'himalayan-express', 'Sample operator for product demonstration', '+977-9800000001', 'pending'
 WHERE NOT EXISTS (SELECT 1 FROM operators WHERE slug='himalayan-express');
 INSERT INTO operators (name, slug, description, phone, status)
-SELECT 'Mountain Line Travels', 'mountain-line', 'Sample operator for product demonstration', '+977-9800000002', 'approved'
+SELECT 'Mountain Line Travels', 'mountain-line', 'Sample operator for product demonstration', '+977-9800000002', 'pending'
 WHERE NOT EXISTS (SELECT 1 FROM operators WHERE slug='mountain-line');
 INSERT INTO cities (name, province) SELECT 'Kathmandu','Bagmati' WHERE NOT EXISTS (SELECT 1 FROM cities WHERE name='Kathmandu');
 INSERT INTO cities (name, province) SELECT 'Pokhara','Gandaki' WHERE NOT EXISTS (SELECT 1 FROM cities WHERE name='Pokhara');
