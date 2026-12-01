@@ -81,6 +81,6 @@ export default async function(req,res) {
     mode,
     deleted_storage_objects: storageKeys.length,
     retained: ["anonymised bus booking and payment records","anonymised marketplace booking records","financial and cancellation audit records"],
-    removed: ["traveller profile and saved trips","notifications and private activity timeline","support and private message content","live location and trip-sharing tokens","community posts and reviews","operator/provider account access and active listings","user-owned uploaded documents, fleet photos, listing photos, community photos and avatar objects"]
+    removed: ["traveller profile and saved trips","notifications and private activity timeline","support and private message content","live location and trip-sharing tokens","community posts and reviews","operator/provider account access and active listings","user-owned uploaded documents, fleet photos, vehicle logos, listing photos, community photos and avatar objects"]
   });
 }
