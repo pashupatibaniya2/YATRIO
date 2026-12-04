@@ -23,7 +23,7 @@ export default async function(req,res) {
     [token,scheduleId,seatIds]
   );
   if (held.rows.length !== seatIds.length) {
-    await db.query("UPDATE seat_inventory SET status='available', hold_token=NULL, hold_expires_at=NULL WHERE hold_token=$1",[token]);
+    await db.query("UPDATE seat_inventory SET status='available', hold_token=NULL, hold_expires_at=NULL, booking_id=NULL WHERE hold_token=$1",[token]);
     return res.status(409).json({error:"One or more selected seats have just been taken. Please refresh the seat map."});
   }
   const { rows: seatRows } = await db.query("SELECT seat_number FROM bus_seats WHERE id=ANY($1::uuid[]) ORDER BY seat_number",[held.rows.map(x=>x.seat_id)]);
