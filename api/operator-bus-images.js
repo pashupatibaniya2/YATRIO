@@ -10,7 +10,7 @@ function validImage(file){
  return (t==="image/jpeg"&&b[0]===255&&b[1]===216&&b[2]===255)||(t==="image/png"&&b[0]===137&&b.toString("ascii",1,4)==="PNG")||(t==="image/webp"&&b.toString("ascii",0,4)==="RIFF"&&b.toString("ascii",8,12)==="WEBP");
 }
 async function busOwner(busId,uid){
- return (await db.query("SELECT b.id,b.operator_id,o.status FROM buses b JOIN operators o ON o.id=b.operator_id JOIN operator_users ou ON ou.operator_id=o.id WHERE b.id=$1 AND ou.user_id=$2 LIMIT 1",[busId,uid])).rows[0];
+ return (await db.query("SELECT b.id,b.operator_id,o.status FROM buses b JOIN operators o ON o.id=b.operator_id JOIN operator_users ou ON ou.operator_id=o.id WHERE b.id=$1 AND ou.user_id=$2 AND ou.role IN ('owner','admin') LIMIT 1",[busId,uid])).rows[0];
 }
 export default async function(req,res){
  const uid=String(req.user.id);
@@ -26,7 +26,7 @@ export default async function(req,res){
  const imageId=String(req.body?.image_id||"");
  if(req.method==="DELETE"){
   if(!/^[0-9a-f-]{36}$/i.test(imageId))return res.status(400).json({error:"A valid image id is required."});
-  const deleted=await db.query("DELETE FROM bus_fleet_images i USING buses b,operator_users ou WHERE i.bus_id=b.id AND b.operator_id=ou.operator_id AND i.id=$1 AND i.user_id=$2 AND ou.user_id=$2 RETURNING i.storage_key",[imageId,uid]);
+  const deleted=await db.query("DELETE FROM bus_fleet_images i USING buses b,operator_users ou WHERE i.bus_id=b.id AND b.operator_id=ou.operator_id AND i.id=$1 AND i.user_id=$2 AND ou.user_id=$2 AND ou.role IN ('owner','admin') RETURNING i.storage_key",[imageId,uid]);
   if(!deleted.rows.length)return res.status(404).json({error:"Photo not found or not owned by your operator account."});
   await storage.del(deleted.rows[0].storage_key);
   return res.json({message:"Bus photo removed."});

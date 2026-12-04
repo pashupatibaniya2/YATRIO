@@ -3,7 +3,7 @@ export const access = "user";
 export const methods = ["GET"];
 export default async function(req,res) {
   const userId=String(req.user.id);
-  const found=await db.query("SELECT o.id,o.name,o.status,c.code FROM operators o JOIN operator_users ou ON ou.operator_id=o.id LEFT JOIN operator_referral_codes c ON c.operator_id=o.id WHERE ou.user_id=$1 ORDER BY o.created_at DESC LIMIT 1",[userId]);
+  const found=await db.query("SELECT o.id,o.name,o.status,c.code FROM operators o JOIN operator_users ou ON ou.operator_id=o.id LEFT JOIN operator_referral_codes c ON c.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') ORDER BY o.created_at DESC LIMIT 1",[userId]);
   if(!found.rows.length)return res.status(404).json({error:"No operator account is linked to this user."});
   const op=found.rows[0];
   if(op.status!=="approved")return res.status(403).json({error:"Referral links are available after your operator account is approved.",operator_status:op.status});

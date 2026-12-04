@@ -15,7 +15,7 @@ function clean(input){
  const exits=Array.isArray(v.emergency_exits)?[...new Set(v.emergency_exits.map(pick).filter(x=>x!=="none"))].slice(0,4):["rear_left","rear_right"];
  return {deck_count:Number(v.deck_count)===2?2:1,driver_position:["front_left","front_right"].includes(v.driver_position)?v.driver_position:"front_left",conductor_position:["front_left","front_right","mid_left","mid_right","none"].includes(v.conductor_position)?v.conductor_position:"none",doors,stairs:pick(v.stairs)==="none"?"rear_right":pick(v.stairs),emergency_exits:exits,exterior:cleanExterior(v.exterior)};
 }
-async function operator(uid){return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 LIMIT 1",[uid])).rows[0]}
+async function operator(uid){return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') LIMIT 1",[uid])).rows[0]}
 export default async function(req,res){
  const op=await operator(String(req.user.id));
  if(!op)return res.status(404).json({error:"Complete operator registration first."});

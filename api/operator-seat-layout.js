@@ -2,7 +2,7 @@ import { db } from "hatchable";
 export const access = "user";
 export const methods = ["GET","PUT"];
 async function getOperator(uid){
- return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 LIMIT 1",[uid])).rows[0];
+ return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') LIMIT 1",[uid])).rows[0];
 }
 function defaultSeats(rows,capacity,busType){
  const perRow=/sofa|sleeper|berth/i.test(String(busType||""))?3:4;

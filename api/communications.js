@@ -28,7 +28,7 @@ export default async function(req,res){
    const q=await db.query("SELECT b.id,b.pnr,b.customer_user_id,b.operator_id,o.owner_user_id FROM bookings b LEFT JOIN operators o ON o.id=b.operator_id WHERE b.id=$1",[bookingId]);
    if(!q.rows.length)return res.status(404).json({error:"Booking not found."});
    const b=q.rows[0],isTraveller=String(b.customer_user_id||"")===uid;
-   const opMembership=await db.query("SELECT user_id FROM operator_users WHERE operator_id=$1 AND user_id=$2",[b.operator_id,uid]);
+   const opMembership=await db.query("SELECT user_id FROM operator_users WHERE operator_id=$1 AND user_id=$2 AND role IN ('owner','admin')",[b.operator_id,uid]);
    const isOperator=String(b.owner_user_id||"")===uid||opMembership.rows.length>0;
    if(!isTraveller&&!isOperator)return res.status(403).json({error:"You are not a participant in this booking."});
    travellerId=String(b.customer_user_id||"");ref=b.pnr;

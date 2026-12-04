@@ -3,7 +3,7 @@ export const access = "user";
 export const methods = ["GET"];
 export default async function(req,res) {
   const uid=String(req.user.id);
-  const found=await db.query("SELECT o.id,o.name,o.slug,o.status,o.phone,o.description,o.commission_rate FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 ORDER BY o.created_at DESC LIMIT 1",[uid]);
+  const found=await db.query("SELECT o.id,o.name,o.slug,o.status,o.phone,o.description,o.commission_rate FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') ORDER BY o.created_at DESC LIMIT 1",[uid]);
   if(!found.rows.length)return res.json({has_operator:false});
   const op=found.rows[0];
   const documents=(await db.query("SELECT id,document_type,original_filename,bytes,review_status,review_note,created_at,updated_at FROM operator_documents WHERE operator_id=$1 ORDER BY document_type",[op.id])).rows;

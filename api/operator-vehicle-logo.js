@@ -12,7 +12,7 @@ function valid(file){
  return false;
 }
 async function getBus(uid,busId){
- const op=(await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 LIMIT 1",[uid])).rows[0];
+ const op=(await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') LIMIT 1",[uid])).rows[0];
  if(!op) return {error:"Complete operator registration first.",status:404};
  if(op.status!=="approved")return {error:"Your operator account must be approved and active.",status:403};
  const bus=(await db.query("SELECT id,seat_layout_config FROM buses WHERE id=$1 AND operator_id=$2",[busId,op.id])).rows[0];

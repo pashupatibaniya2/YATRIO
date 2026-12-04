@@ -1,7 +1,7 @@
 import { db } from "hatchable";
 export const access = "user";
 export const methods = ["GET","POST","PUT"];
-async function owner(uid){return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 LIMIT 1",[uid])).rows[0]}
+async function owner(uid){return (await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') LIMIT 1",[uid])).rows[0]}
 export default async function(req,res) {
  const op=await owner(String(req.user.id));
  if(!op)return res.status(404).json({error:"Operator account not found."});

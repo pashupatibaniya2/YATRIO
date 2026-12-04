@@ -15,7 +15,7 @@ function validFile(file) {
 }
 export default async function(req,res) {
   const uid=String(req.user.id);
-  const op=(await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 LIMIT 1",[uid])).rows[0];
+  const op=(await db.query("SELECT o.id,o.status FROM operators o JOIN operator_users ou ON ou.operator_id=o.id WHERE ou.user_id=$1 AND ou.role IN ('owner','admin') LIMIT 1",[uid])).rows[0];
   if(!op) return res.status(404).json({error:"Register your operator account first."});
   if(req.method==="GET") {
     const rows=(await db.query("SELECT id,document_type,original_filename,bytes,review_status,review_note,created_at,updated_at FROM operator_documents WHERE operator_id=$1 ORDER BY document_type",[op.id])).rows;
