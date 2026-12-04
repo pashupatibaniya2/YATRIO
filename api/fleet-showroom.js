@@ -4,7 +4,7 @@ export const access="public";
 export const methods=["GET"];
 export default async function(req,res){
  const {rows}=await db.query(
-  "SELECT b.id AS bus_id,b.name AS bus_name,b.bus_type,b.capacity,b.amenities,b.seat_layout_config,o.name AS operator_name,o.slug AS operator_slug,(SELECT count(*) FROM schedules s WHERE s.bus_id=b.id AND s.status='scheduled' AND s.departure_at>now())::int AS upcoming_services FROM buses b JOIN operators o ON o.id=b.operator_id WHERE b.status='active' AND o.status='approved' ORDER BY o.name,b.name LIMIT 80");
+  "SELECT b.id AS bus_id,b.name AS bus_name,b.bus_type,b.capacity,b.amenities,b.seat_layout_config,o.name AS operator_name,o.slug AS operator_slug,(SELECT count(*) FROM schedules s WHERE s.bus_id=b.id AND s.status='scheduled' AND s.departure_at>now())::int AS upcoming_services FROM buses b JOIN operators o ON o.id=b.operator_id WHERE b.status='active' AND o.status='approved' AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id AND od.review_status='approved')=4 AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id)=4 ORDER BY o.name,b.name LIMIT 80");
  const ids=rows.map(x=>x.bus_id);
  const imgs=ids.length?await db.query("SELECT bus_id,id,image_type,alt_text,storage_key,sort_order FROM bus_fleet_images WHERE bus_id=ANY($1::uuid[]) AND review_status='approved' ORDER BY sort_order,created_at",[ids]):{rows:[]};
  const grouped=new Map();
