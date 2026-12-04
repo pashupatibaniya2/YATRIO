@@ -1,4 +1,5 @@
 import { db, storage } from "hatchable";
+function publicSeatLayoutConfig(value){const clean=v=>Array.isArray(v)?v.map(clean):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).filter(([k])=>!/(storage.?key|secret|password|token)/i.test(k)).map(([k,x])=>[k,clean(x)])):v;return clean(value||{});}
 export const access = "public";
 export const methods = ["GET"];
 export default async function(req,res) {
@@ -15,7 +16,7 @@ export default async function(req,res) {
  const results=rows.map(x=>{
   const own=byOperator.get(x.operator_id);
   const rules=base.map((tier,i)=>{const requested=own?.[i]?.fee_percent;const fee=Math.min(Number.isFinite(Number(requested))?Number(requested):Number(tier.fee_percent),Number(tier.fee_percent));return {...tier,fee_percent:fee,refund_percent:100-fee};});
-  return {...x,cancellation_policy:{rules,source:own?"operator":"platform"},bus_images:(grouped.get(x.bus_id)||[]).map(({id,image_type,alt_text,url})=>({id,image_type,alt_text,url})),seat_layout_image:(grouped.get(x.bus_id)||[]).find(i=>i.image_type==='seat_layout')?.url||null};
+  return {...x,seat_layout_config:publicSeatLayoutConfig(x.seat_layout_config),cancellation_policy:{rules,source:own?"operator":"platform"},bus_images:(grouped.get(x.bus_id)||[]).map(({id,image_type,alt_text,url})=>({id,image_type,alt_text,url})),seat_layout_image:(grouped.get(x.bus_id)||[]).find(i=>i.image_type==='seat_layout')?.url||null};
  });
  res.json({results,demo_data:true,message:"Sample operator and schedule data for MVP testing. Approved operator photos are displayed where available."});
 }

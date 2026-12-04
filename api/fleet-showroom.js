@@ -1,4 +1,5 @@
 import { db, storage } from "hatchable";
+function publicSeatLayoutConfig(value){const clean=v=>Array.isArray(v)?v.map(clean):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).filter(([k])=>!/(storage.?key|secret|password|token)/i.test(k)).map(([k,x])=>[k,clean(x)])):v;return clean(value||{});}
 export const access="public";
 export const methods=["GET"];
 export default async function(req,res){
@@ -11,7 +12,7 @@ export default async function(req,res){
  const vehicles=await Promise.all(rows.map(async b=>{
   const config=b.seat_layout_config||{},vehicle=config.vehicle||{},exterior=vehicle.exterior||{};let logo_url=null;
   if(exterior.logo_storage_key){try{logo_url=await storage.url(exterior.logo_storage_key)}catch(e){}}
-  return {bus_id:b.bus_id,bus_name:b.bus_name,bus_type:b.bus_type,capacity:b.capacity,amenities:Array.isArray(b.amenities)?b.amenities:[],operator_name:b.operator_name,operator_slug:b.operator_slug,upcoming_services:b.upcoming_services,seat_layout_config:config,bus_images:grouped.get(b.bus_id)||[],logo_url};
+  return {bus_id:b.bus_id,bus_name:b.bus_name,bus_type:b.bus_type,capacity:b.capacity,amenities:Array.isArray(b.amenities)?b.amenities:[],operator_name:b.operator_name,operator_slug:b.operator_slug,upcoming_services:b.upcoming_services,seat_layout_config:publicSeatLayoutConfig(config),bus_images:grouped.get(b.bus_id)||[],logo_url};
  }));
  res.json({vehicles,count:vehicles.length,demo_data:true,notice:"Fleet records and schedules may include demonstration data. Only approved operator fleet photos and logos are shown."});
 }
