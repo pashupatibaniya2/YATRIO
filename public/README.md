@@ -4,7 +4,7 @@
 **Live site:** https://yatrio-nepal-bus.hatchable.site  
 **Project console:** https://hatchable.com/console/projects/yatrio-nepal-bus  
 **Product category:** Nepal-focused bus booking, trip planning and travel-services marketplace.  
-**Current release at time of this document:** V177 (hardened eSewa failure-return handling: public browser redirects no longer mutate payment status; server-side provider verification remains the authority. The V175 30-day saved-trip share expiry remains active. See the Security & Release Readiness section below. V173 journey map selection stabilised: origin and destination dropdowns are the primary selection method, map pins are optional; a GPS current-location button can set the origin with permission, road preview uses GPS coordinates, and bus-search origin is labelled as the nearest mapped destination approximation. V169 custom two-point journey features remain, with the date and selected places handed into search. Travellers can select origin and destination by clicking map pins or using searchable place lists, choose a date, preview mapped road geometry where available, and transfer the chosen places/date into bus search. Remote/highland places show an access advisory for local jeep, trekking, permits, flights and seasonal checks; no bus service is implied. Existing eight suggested route corridors remain available. Road geometry is a planning estimate, not a live bus schedule, official bus route or road-condition guarantee. V166 homepage directory and prior release QA notes remain below).
+**Current live release:** V255 (December 4, 2026). Recent work includes owner/admin enforcement across operator management endpoints, stricter public fleet and booking eligibility requiring four approved operator documents, safer seat-hold rollback, and a launch-readiness API that reports operator, fleet, schedule and payment-provider readiness. The destination catalogue now contains 67 destination guides across all seven provinces, with 26 video assignments (24 unique verified videos) and search-only discovery for destinations without a verified place-matched video. Public pages and APIs have focused smoke-test coverage, but real operator onboarding, future schedule inventory, payment credentials, two-account booking isolation, concurrency testing and full production acceptance remain outstanding. Road geometry is a planning estimate, not a live bus schedule, official bus route or road-condition guarantee. Earlier release notes remain below.
 
 ---
 
@@ -34,7 +34,7 @@ The platform also provides workspaces for transport operators, marketplace partn
 - Passenger dashboard, booking history, booking timeline, notifications and support.
 - Time-based cancellation quote/request workflow and refund status transparency.
 - Trip planner with destination, trip duration and travel-style choices; destination-specific daily outlines and nearby highlights across the expanded Nepal catalogue, hotel and bus inventory lookup, editable NPR budget estimate, spending tracker, save/share/print options.
-- Destination discovery across 61 places, map pins, regional filtering and visible destination photography. Every destination card links to `/destination.html?place=<slug>`, a reusable detailed guide with a longer description, attractions/highlights, suggested stay, seasonal travel window, indicative NPR daily budget, OpenStreetMap link, YouTube video discovery, trip-planner link and stay/experience/bus search shortcuts. Exact photos are used where available; otherwise the page labels the image as regional inspiration.
+- Destination discovery across 67 places, map pins, regional filtering and visible destination photography. Every destination card links to `/destination.html?place=<slug>`, a reusable detailed guide with a longer description, attractions/highlights, suggested stay, seasonal travel window, indicative NPR daily budget, OpenStreetMap link, YouTube video discovery, trip-planner link and stay/experience/bus search shortcuts. Exact photos are used where available; otherwise the page labels the image as regional inspiration.
 - Destination guides load approved traveller stories filtered to the selected place. Stories remain hidden until community moderation approves them. The community feed API accepts an optional exact destination filter.
 - Traveller community at /community.html: authenticated photo/story submissions, destination tags, optional public alias, privacy checks (including a reminder to remove photo GPS/EXIF metadata), pending moderation, public feed, user deletion and reporting. A “Completed YATRIO journey” marker is assigned only when a completed booking matches the destination; it is not self-claimed.
 - Admin moderation at /admin-community-journeys.html; public posts are hidden until approval, and reported posts return to the review queue.
@@ -86,7 +86,7 @@ Remote Himalayan and protected-area destinations can require flights, permits, g
 
 ## 6. Visual assets and media policy
 
-- Local destination image assets currently live in `public/images/`; the gallery includes 14 destination/location images plus two illustrative fleet images (16 total gallery items). The 61 destination cards reuse these assets as exact-location images or clearly labelled province-level inspiration so no unrelated photo is passed off as the exact place.
+- Destination image assets live in `public/images/`. Destination cards and guides use mapped location images where available; regional inspiration is labelled clearly when an exact-location image is not available. Illustrative fleet images are labelled as examples and are not represented as partner vehicles.
 - Added Rara Lake (Supermaanis), Khaptad National Park (Dwellers) and Api Himal (Mahendra177), sourced from Wikimedia Commons under CC BY-SA 4.0; their attribution and licence links are listed at `/image-credits.html`.
 - Fleet demo images are illustrative and must never be represented as an actual partner's vehicle.
 - Destination images are inspiration; where a specific local photo is not available, the interface may use a neutral visual treatment rather than claim an unrelated image depicts that exact place.
@@ -111,7 +111,7 @@ YATRIO is hosted on Hatchable with a dedicated PostgreSQL database and serverles
 Important public pages include:
 - `/` — bus search/home
 - `/travel.html` — destination discovery, map, destination cards and partner application
-- `/destination.html?place=<slug>` — detailed guide for any of the 61 destination slugs
+- `/destination.html?place=<slug>` — detailed guide for any of the 67 destination slugs
 - `/community.html` — traveller photo and story community
 - `/plan.html` — trip planner
 - `/explore.html` — stays, rides and experiences marketplace
