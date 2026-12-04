@@ -16,7 +16,7 @@ window.YATRIO_DESTINATION_LOCATIONS = {
     devdaha:[27.6350,83.5160],kapilvastu:[27.5500,83.0500],swargadwari:[28.0800,82.7400],jumla:[29.2750,82.1830],
     "sinja-valley":[29.3244,81.9825],"shey-phoksundo":[29.2000,82.9500],dolpo:[29.0000,82.8000],simikot:[29.9670,81.8180],
     khaptad:[29.2500,81.1000],dadeldhura:[29.3000,80.5800],tikapur:[28.5280,81.1170],shuklaphanta:[28.8500,80.2500],
-    "api-nampa":[29.8500,80.7000],doti:[29.2600,80.9400]
+    "api-nampa":[29.8500,80.7000],doti:[29.2600,80.9400],"sindhuli-gadhi":[27.28075,85.95523],"jugal-himal":[28.17508,85.81986]
   };
 window.YATRIO_DESTINATION_DISTRICTS = {
   "kathmandu": "Kathmandu",
@@ -79,5 +79,7 @@ window.YATRIO_DESTINATION_DISTRICTS = {
   "tikapur": "Kailali",
   "shuklaphanta": "Kanchanpur",
   "api-nampa": "Darchula",
-  "doti": "Doti"
+  "doti": "Doti",
+  "sindhuli-gadhi": "Sindhuli",
+  "jugal-himal": "Sindhupalchok"
 };
