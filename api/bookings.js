@@ -13,7 +13,7 @@ export default async function(req,res) {
     return res.status(400).json({error:"Enter passenger name, phone and select 1–6 valid seats."});
   }
   const { rows: scheduleRows } = await db.query(
-    "SELECT s.fare,s.bus_id,b.operator_id,o.commission_rate FROM schedules s JOIN buses b ON b.id=s.bus_id JOIN operators o ON o.id=b.operator_id WHERE s.id=$1 AND s.status='scheduled' AND s.departure_at > now() AND o.status='approved' AND b.status='active'",
+    "SELECT s.fare,s.bus_id,b.operator_id,o.commission_rate FROM schedules s JOIN buses b ON b.id=s.bus_id JOIN operators o ON o.id=b.operator_id WHERE s.id=$1 AND s.status='scheduled' AND s.departure_at > now() AND o.status='approved' AND b.status='active' AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id AND od.review_status='approved')=4 AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id)=4",
     [scheduleId]
   );
   if (!scheduleRows.length) return res.status(404).json({error:"This departure is no longer available."});
