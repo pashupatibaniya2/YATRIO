@@ -150,6 +150,46 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
   if(homeFrom&&!homeFrom.value)homeFrom.value=selectedFrom;
   if(homeTo&&!homeTo.value)homeTo.value=selectedTo;
   if(homeDate&&typeof dateTomorrow==="function")homeDate.value=dateTomorrow();
+  setupLocationAutocomplete(items,aliases);
+ }
+ function setupLocationAutocomplete(items,aliases){
+  const fields=["from","to","homeRouteFrom","homeRouteTo"].map(id=>document.getElementById(id)).filter(Boolean);
+  const popular=["Kathmandu","Pokhara","Chitwan","Biratnagar","Dharan","Butwal","Janakpur","Nepalgunj"];
+  fields.forEach(input=>{
+   if(input.dataset.autocompleteReady==="true")return;
+   input.dataset.autocompleteReady="true";input.removeAttribute("list");
+   const host=input.closest(".field")||(input.parentElement?.tagName==="LABEL"?input.parentElement:input.parentElement);
+   if(!host)return;
+   host.classList.add("location-autocomplete-host");
+   const panel=document.createElement("div");panel.className="location-suggestions";panel.id="suggestions-"+input.id;panel.setAttribute("role","listbox");panel.hidden=true;host.appendChild(panel);
+   input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-expanded","false");input.setAttribute("aria-controls",panel.id);
+   let matches=[],active=-1;
+   const valueOf=d=>aliases[d.slug]?.value||d.name;
+   const labelOf=d=>aliases[d.slug]?.label||d.name;
+   function close(){panel.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");active=-1;}
+   function choose(d){input.value=valueOf(d);close();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));}
+   function paint(){
+    const q=input.value.trim().toLowerCase();
+    matches=items.filter(d=>!q||[d.name,d.province,d.tagline,...(d.highlights||[]),labelOf(d)].join(" ").toLowerCase().includes(q));
+    if(!q)matches.sort((a,b)=>{const ai=popular.indexOf(valueOf(a)),bi=popular.indexOf(valueOf(b));return (ai<0?99:ai)-(bi<0?99:bi)||a.name.localeCompare(b.name)});
+    else matches.sort((a,b)=>{const av=valueOf(a).toLowerCase(),bv=valueOf(b).toLowerCase();return (av.startsWith(q)?0:av.includes(q)?1:2)-(bv.startsWith(q)?0:bv.includes(q)?1:2)||a.name.localeCompare(b.name)});
+    matches=matches.slice(0,7);active=-1;panel.replaceChildren();
+    if(!matches.length){const note=document.createElement("div");note.className="location-suggestion-empty";note.textContent="No matching suggestion. You can continue with your typed location.";panel.appendChild(note);}
+    else matches.forEach((d,i)=>{const button=document.createElement("button");button.type="button";button.className="location-suggestion";button.setAttribute("role","option");button.setAttribute("aria-selected","false");button.id=panel.id+"-"+i;const name=document.createElement("strong"),meta=document.createElement("small");name.textContent=labelOf(d);meta.textContent=d.province+" Province · Nepal";button.append(name,meta);button.addEventListener("pointerdown",e=>{e.preventDefault();choose(d)});panel.appendChild(button)});
+    panel.hidden=false;input.setAttribute("aria-expanded","true");
+   }
+   input.addEventListener("focus",paint);input.addEventListener("input",paint);
+   input.addEventListener("keydown",e=>{
+    if(panel.hidden&&(e.key==="ArrowDown"||e.key==="ArrowUp")){paint();e.preventDefault();return}
+    if(e.key==="Escape"){close();return}
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();active=(active+1)%matches.length}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();active=(active-1+matches.length)%matches.length}
+    else if(e.key==="Enter"&&!panel.hidden&&active>=0&&matches[active]){e.preventDefault();choose(matches[active]);return}
+    else return;
+    [...panel.children].forEach((node,i)=>{node.setAttribute("aria-selected",String(i===active));if(i===active){input.setAttribute("aria-activedescendant",node.id);node.scrollIntoView({block:"nearest"})}});
+   });
+   input.addEventListener("blur",()=>setTimeout(close,120));
+  });
  }
  let destinations=[];
  function render(){
