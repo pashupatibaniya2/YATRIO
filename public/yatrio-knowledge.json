@@ -299,8 +299,8 @@
           "/travel.html"
         ],
         [
-          "Partner listings",
-          "/partner-dashboard.html"
+          "Become a partner",
+          "/become-a-partner.html"
         ]
       ]
     },
@@ -362,6 +362,65 @@
         [
           "Support centre",
           "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "create account",
+        "sign up",
+        "register account",
+        "new account",
+        "customer account"
+      ],
+      "answer": "Create your YATRIO account from the official sign-up page and use your own contact details. Keep your sign-in credentials private. Booking-specific information and account actions are available after signing in; the assistant will not disclose another traveller's records.",
+      "links": [
+        [
+          "Sign in or create account",
+          "/login.html"
+        ],
+        [
+          "My Trips",
+          "/my-trips.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "change profile",
+        "update phone",
+        "change phone number",
+        "change email",
+        "account details"
+      ],
+      "answer": "Use your signed-in YATRIO account and profile settings to review or update details where the relevant controls are available. If you cannot change a verified contact detail, contact YATRIO support. Never send passwords or OTPs in chat.",
+      "links": [
+        [
+          "My account",
+          "/traveller-dashboard.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "booking confirmation",
+        "ticket confirmation",
+        "when ticket confirmed",
+        "confirmation message"
+      ],
+      "answer": "A seat selection or temporary hold is not a confirmed ticket. A booking becomes confirmed only when YATRIO records the required verified payment and the booking status changes to confirmed. Check My Trips for the authoritative status and ticket.",
+      "links": [
+        [
+          "My Trips",
+          "/my-trips.html"
+        ],
+        [
+          "Booking timeline",
+          "/booking-timeline.html"
         ]
       ]
     }
@@ -768,7 +827,7 @@
     "Do not promise operator approval, a departure, refund, payout, payment integration or support response time unless confirmed in the live system.",
     "Escalate safety incidents, payment disputes, account access issues and suspected fraud to YATRIO Support."
   ],
-  "knowledge_version": "2.0",
+  "knowledge_version": "2.1",
   "last_reviewed": "2026-12-05",
   "audience_scope": {
     "passenger": "Public customer guidance only. Never reveal internal admin, security implementation, private account records or another user's data.",
