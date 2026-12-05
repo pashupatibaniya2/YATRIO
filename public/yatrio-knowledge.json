@@ -373,7 +373,7 @@
         "new account",
         "customer account"
       ],
-      "answer": "Create your YATRIO account from the official sign-up page and use your own contact details. Keep your sign-in credentials private. Booking-specific information and account actions are available after signing in; the assistant will not disclose another traveller's records.",
+      "answer": "Sign in or create your free YATRIO traveller account from the official email sign-in page and use your own contact details. Keep your sign-in credentials private. Booking-specific information and account actions are available after signing in; the assistant will not disclose another traveller's records.",
       "links": [
         [
           "Sign in or create account",
