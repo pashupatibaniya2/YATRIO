@@ -222,6 +222,148 @@
           "/support.html"
         ]
       ]
+    },
+    {
+      "keywords": [
+        "seat hold",
+        "held seat",
+        "reservation timer",
+        "hold expires",
+        "seat expired"
+      ],
+      "answer": "When you select seats, YATRIO may temporarily hold them while you complete checkout. A hold is not a confirmed ticket. If the hold expires, search again and choose seats that are still available. Check My Trips for the final booking status.",
+      "links": [
+        [
+          "Search buses",
+          "/#search"
+        ],
+        [
+          "My Trips",
+          "/my-trips.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "mobile app",
+        "android app",
+        "iphone app",
+        "ios app",
+        "install app"
+      ],
+      "answer": "YATRIO currently provides a responsive website that can be used in a mobile browser. Responsive browser testing is not the same as releasing or certifying native Android and iOS apps. Use the official YATRIO website and avoid unofficial app downloads.",
+      "links": [
+        [
+          "Open YATRIO",
+          "/"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "trip planner",
+        "plan trip",
+        "itinerary",
+        "travel itinerary",
+        "plan holiday"
+      ],
+      "answer": "Use the YATRIO trip planner to enter your starting point and destination, explore suggested places and build an itinerary. Destination ideas are travel-planning content; bus availability, accommodation and experiences must be checked separately before you rely on them.",
+      "links": [
+        [
+          "Trip planner",
+          "/plan.html"
+        ],
+        [
+          "Explore Nepal",
+          "/travel.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "hotel",
+        "stay",
+        "accommodation",
+        "tour experience",
+        "local ride",
+        "transfer"
+      ],
+      "answer": "YATRIO includes partner categories beyond bus travel, including stays, local rides or transfers, and tours or experiences where listings are available. Check each listing's provider, dates, availability, price and booking status. A destination guide does not guarantee a partner listing.",
+      "links": [
+        [
+          "Explore Nepal",
+          "/travel.html"
+        ],
+        [
+          "Partner listings",
+          "/partner-dashboard.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "live tracking",
+        "track bus",
+        "bus location",
+        "share location",
+        "gps tracking"
+      ],
+      "answer": "Live trip location is available only when the relevant trip feature is enabled, the authorised device has granted location permission and a fresh update is being received. A map marker or demonstration screen is not proof of continuous live tracking.",
+      "links": [
+        [
+          "Bus live page",
+          "/bus-live.html"
+        ],
+        [
+          "Shared trip",
+          "/shared-trip.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "safety concern",
+        "emergency",
+        "unsafe",
+        "accident",
+        "passenger safety"
+      ],
+      "answer": "For immediate danger or a medical emergency, contact local emergency services first. YATRIO support is not an emergency response service. For a non-immediate journey safety concern, contact the operator using verified trip contact details and create a YATRIO support ticket. Do not share passwords, OTPs or full card details.",
+      "links": [
+        [
+          "Support centre",
+          "/support.html"
+        ],
+        [
+          "My Trips",
+          "/my-trips.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "account security",
+        "password",
+        "otp",
+        "one time password",
+        "wallet pin",
+        "card details"
+      ],
+      "answer": "Never share your password, one-time code, wallet PIN, full payment-card number or security code in chat or a support ticket. Use only the official sign-in and checkout pages. If you suspect account misuse, secure your account and contact YATRIO Support.",
+      "links": [
+        [
+          "Sign in",
+          "/login.html"
+        ],
+        [
+          "Support centre",
+          "/support.html"
+        ]
+      ]
     }
   ],
   "operator_faqs": [
@@ -541,6 +683,82 @@
           "/become-a-partner.html"
         ]
       ]
+    },
+    {
+      "keywords": [
+        "mobile app",
+        "android app",
+        "ios app",
+        "iphone app"
+      ],
+      "answer": "YATRIO currently provides a responsive web workspace. Browser responsiveness does not mean a native Android or iOS operator app has been released or physically certified. Use the official operator portal in a supported browser.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "passenger safety",
+        "safety incident",
+        "accident",
+        "emergency"
+      ],
+      "answer": "For immediate danger or a medical emergency, contact local emergency services first. Notify the relevant transport/operator authority and YATRIO support as appropriate. Preserve accurate trip records, do not expose passenger personal data, and never describe the chat assistant as an emergency service.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support centre",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "data privacy",
+        "passenger data",
+        "customer information",
+        "personal information"
+      ],
+      "answer": "Access only passenger information needed to fulfil an assigned trip. Do not export, share, publish or reuse customer contact details for unrelated marketing. Never request passwords, OTPs, wallet PINs or full card details. Report suspected data exposure to YATRIO support promptly.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support centre",
+          "/support.html"
+        ]
+      ]
+    },
+    {
+      "keywords": [
+        "schedule not showing",
+        "departure not visible",
+        "why bus not listed",
+        "public search"
+      ],
+      "answer": "A schedule may not appear in passenger search if the operator or required documents are pending, the bus or schedule is inactive, the departure is not in the future, or required route and seat inventory checks are incomplete. Check the operator portal and ask YATRIO support to investigate; never advertise a departure as bookable until it appears in public search.",
+      "links": [
+        [
+          "Operator portal",
+          "/operator.html"
+        ],
+        [
+          "Support",
+          "/support.html"
+        ]
+      ]
     }
   ],
   "safety_rules": [
@@ -549,5 +767,68 @@
     "Never ask for passwords, OTPs, wallet PINs, full card numbers or secret API keys.",
     "Do not promise operator approval, a departure, refund, payout, payment integration or support response time unless confirmed in the live system.",
     "Escalate safety incidents, payment disputes, account access issues and suspected fraud to YATRIO Support."
+  ],
+  "knowledge_version": "2.0",
+  "last_reviewed": "2026-12-05",
+  "audience_scope": {
+    "passenger": "Public customer guidance only. Never reveal internal admin, security implementation, private account records or another user's data.",
+    "operator": "Operator onboarding and operational guidance. Never reveal another operator's or passenger's private data, internal admin controls or security implementation.",
+    "freshness": "Product facts and FAQs are reviewed content. Live routes, bookings, account status and payment availability must be retrieved from the corresponding authenticated or public API when asked."
+  },
+  "knowledge_domains": [
+    {
+      "id": "platform",
+      "title": "YATRIO platform",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "YATRIO is a Nepal-first travel marketplace with bus discovery and booking, destination guides, trip planning, customer accounts, support and partner/operator workspaces."
+    },
+    {
+      "id": "marketplace",
+      "title": "Travel marketplace",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "Bus services are the core marketplace. Additional partner categories include stays, local rides/transfers and tours/experiences. Availability and booking status must be checked separately for each service."
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile access",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "YATRIO is a responsive web experience. Browser responsiveness does not mean native Android or iOS apps have been released or physically certified."
+    },
+    {
+      "id": "privacy",
+      "title": "Account privacy",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "Account-specific booking and operator information requires sign-in and is limited to the signed-in user's own records. Chat must never expose other people's records."
+    },
+    {
+      "id": "launch",
+      "title": "Availability and launch status",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "A destination guide does not mean a bus route is operating. Only verified future departures in live search can be offered for booking. Operators must be approved and schedules published before services appear."
+    },
+    {
+      "id": "payments",
+      "title": "Payment and settlement",
+      "audiences": [
+        "passenger",
+        "operator"
+      ],
+      "summary": "YATRIO is designing a provider-independent checkout so customers may use supported national or international methods while YATRIO receives settlement in Nepal in NPR. Bank transfer can be configured only after YATRIO business bank details are verified. Khalti, eSewa and Fonepay require live merchant credentials. MOCO Unified QR, NEPALPAY QR and international card gateways such as NIC ASIA CyberSource or Nabil EPG are onboarding candidates, not activated integrations. Never claim any method is live unless the checkout availability API says it is enabled and provider verification is working."
+    }
   ]
 }
