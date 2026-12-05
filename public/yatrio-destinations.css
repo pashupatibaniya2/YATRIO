@@ -9,7 +9,7 @@
 .destination-region select{width:100%;border:0;outline:0;background:transparent;color:#102a43;font:700 12px "DM Sans",sans-serif}
 .destination-count{font-size:11px;font-weight:800;color:#168779;text-align:right;white-space:nowrap}
 .destination-chips{display:flex;gap:8px;overflow:auto;padding:2px 1px 14px;scrollbar-width:thin}
-.destination-chip{flex:0 0 auto;border:1px solid #dfe9ec;border-radius:30px;padding:9px 13px;background:#fff;color:#526b77;font:700 11px "DM Sans",sans-serif;cursor:pointer;transition:all .22s ease}
+.destination-chip{flex:0 0 auto;min-height:44px;border:1px solid #dfe9ec;border-radius:30px;padding:11px 13px;background:#fff;color:#526b77;font:700 11px "DM Sans",sans-serif;cursor:pointer;transition:all .22s ease}
 .destination-chip:hover,.destination-chip.active{background:#102a43;border-color:#102a43;color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px #102a4322}
 .yatrio-travel .destinations{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;perspective:1400px}
 .yatrio-travel .dest{position:relative;border-radius:18px;overflow:hidden;transform-style:preserve-3d;backface-visibility:hidden;box-shadow:0 12px 28px #102a4310;transition:transform .48s cubic-bezier(.2,.75,.25,1),box-shadow .48s ease,border-color .3s ease}
@@ -40,7 +40,7 @@
 .yatrio-travel .destbody{position:relative;padding:17px 16px 15px;background:linear-gradient(180deg,#fff,#fbfdfd);transform:translateZ(18px)}
 .yatrio-travel .destbody h3{font-size:16px;letter-spacing:-.3px}
 .yatrio-travel .destbody p{min-height:36px}
-.destination-plan-link{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding-top:12px;border-top:1px solid #edf1f2;color:#148779;font-size:11px;font-weight:800}
+.destination-plan-link{display:flex;min-height:44px;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 0 0;border-top:1px solid #edf1f2;color:#148779;font-size:11px;font-weight:800}
 .destination-plan-link span{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#e8f7f4;font-size:15px;transition:transform .25s ease}
 .destination-plan-link:hover span{transform:translate(3px,-3px)}
 .destination-empty{margin-top:10px;padding:30px;text-align:center;border:1px dashed #cbd8df;border-radius:16px;color:#718096;background:#fff}
