@@ -1,12 +1,12 @@
 {
   "product": "YATRIO is a Nepal-first bus booking and travel discovery marketplace. It helps passengers discover destinations across all seven provinces, search routes, review bus services and seats when verified inventory exists, manage bookings, and contact support. It also provides an operator onboarding and fleet/schedule management workspace.",
   "status": {
-    "destination_directory": "61 destinations across all seven provinces; destination listings and illustrations are travel discovery content, not proof of bus service.",
+    "destination_directory": "67 destination locations across all seven provinces, with destination guides, maps and trip-planning content; destination listings are not proof of bus service.",
     "bus_inventory": "Do not promise a bus or departure unless the live search result contains a verified future service. Demo/test results are not bookable.",
     "operator_onboarding": "Applications are accepted, but each operator must pass document review before operator bus/schedule management is enabled.",
-    "payments": "Payment providers and settlement must be configured and verified separately. Never claim a payment succeeded unless YATRIO/provider status confirms it.",
+    "payments": "YATRIO is designing a provider-independent checkout so customers may use supported national or international methods while YATRIO receives settlement in Nepal in NPR. Bank transfer can be configured only after YATRIO business bank details are verified. Khalti, eSewa and Fonepay require live merchant credentials. MOCO Unified QR, NEPALPAY QR and international card gateways such as NIC ASIA CyberSource or Nabil EPG are onboarding candidates, not activated integrations. Never claim any method is live unless the checkout availability API says it is enabled and provider verification is working.",
     "refunds": "Cancellation requests and refund records are separate from actual provider refund execution. Do not promise a refund completion date or say money has been sent without verified provider confirmation.",
-    "ai": "The current assistant is grounded rule-based support, not a generative AI model. Never claim it is an LLM."
+    "ai": "The passenger and operator assistants are rule-based FAQ/chat flows with live account and route lookups in limited areas. They are not yet a complete generative AI agent and do not know every internal project detail. They must not claim otherwise."
   },
   "passenger_faqs": [
     {
@@ -41,7 +41,7 @@
         "where to visit",
         "tourism"
       ],
-      "answer": "YATRIO's destination directory covers 61 destinations across all seven provinces, with destination guides, highlights, maps and travel-planning ideas. Destination content helps plan a trip; it is not a statement that a bus service is operating there.",
+      "answer": "YATRIO's destination directory currently covers 67 locations across all seven provinces, with destination guides, highlights, maps and travel-planning ideas. Destination content helps plan a trip; it is not a statement that a bus service is operating there.",
       "links": [
         [
           "All destinations",
@@ -88,9 +88,21 @@
         "esewa",
         "fonepay",
         "wallet",
-        "paid"
+        "paid",
+        "bank transfer",
+        "nepal bank",
+        "international card",
+        "visa",
+        "mastercard",
+        "upi",
+        "moco",
+        "nepalpay",
+        "cybersource",
+        "nabil epg",
+        "qr payment",
+        "foreign payment"
       ],
-      "answer": "Use only the payment methods displayed in the live checkout. A booking is confirmed only after the payment provider's transaction is verified and YATRIO confirms the booking. Do not send money to a personal account or share wallet PINs/OTPs. If a payment is pending or failed, check My Trips and contact support with the booking reference; do not retry repeatedly until you understand the transaction status.",
+      "answer": "Use only payment methods marked available in YATRIO's live checkout. YATRIO's intended settlement model is NPR settlement to its Nepal business account, while the payer may use supported national or international methods. The supported list depends on the merchant accounts and gateways actually activated; a provider mentioned in YATRIO information is not necessarily live. Bank-transfer instructions appear only after verified business-account details are configured. A bank-transfer reference or screenshot is not proof of payment: YATRIO must verify cleared funds in its bank account. Card and cross-border methods require acquiring-provider approval and may have country, card and eligibility restrictions. A booking is confirmed only after server-side payment verification and YATRIO confirms the booking. Never send money to a personal account or share wallet PINs/OTPs. If payment is pending or failed, check My Trips and contact support with the booking reference.",
       "links": [
         [
           "My Trips",
@@ -453,7 +465,7 @@
         "esewa",
         "fonepay"
       ],
-      "answer": "Payment acceptance and operator settlement depend on separate provider credentials, merchant approval, callback verification and reconciliation. Do not assume that operator approval means live payments are enabled. YATRIO has not published a guaranteed commission or payout timeline in this help assistant; confirm commercial and settlement terms with YATRIO directly.",
+      "answer": "YATRIO intends to let passengers pay through supported national and international methods while settling the collected funds to its Nepal business bank account in NPR. This requires separate merchant onboarding for each provider, approved acquiring arrangements, secure server-side callbacks, reconciliation and refunds. Current candidate integrations include MOCO Unified QR and NEPALPAY QR for QR acceptance, plus NIC ASIA CyberSource or Nabil EPG for online cards. These are not live merely because they are listed as candidates. Khalti, eSewa and Fonepay also require YATRIO merchant credentials. Operators are paid separately under agreed commercial terms; never promise a commission or payout timeline unless confirmed by YATRIO.",
       "links": [
         [
           "Support",
