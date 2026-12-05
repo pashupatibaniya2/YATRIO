@@ -301,3 +301,46 @@ form.addEventListener("submit",e=>{e.preventDefault();renderPlan(true)});
 destination.addEventListener("change",()=>{if(document.getElementById("tripResult").querySelector(".days"))renderPlan(false)});
 renderPlan();
 loadSavedTrip();
+;(()=> {
+ const fields=[document.getElementById("origin"),document.getElementById("destination")].filter(Boolean);
+ if(!fields.length)return;
+ const aliases={"chitwan":{value:"Chitwan",label:"Chitwan · Sauraha gateway"},"lalitpur":{value:"Lalitpur (Patan)",label:"Lalitpur (Patan)"}};
+ const escapeText=s=>String(s??"");
+ function attach(items){
+  const valueOf=d=>aliases[d.slug]?.value||d.name;
+  const labelOf=d=>aliases[d.slug]?.label||d.name;
+  const popular=["Kathmandu","Pokhara","Chitwan","Biratnagar","Dharan","Butwal","Janakpur","Nepalgunj"];
+  fields.forEach(input=>{
+   if(input.dataset.autocompleteReady==="true")return;
+   input.dataset.autocompleteReady="true";
+   const host=input.closest(".field")||input.parentElement;
+   host.classList.add("location-autocomplete-host");
+   const panel=document.createElement("div");panel.className="location-suggestions";panel.id="planner-suggestions-"+input.id;panel.setAttribute("role","listbox");panel.hidden=true;host.appendChild(panel);
+   input.setAttribute("role","combobox");input.setAttribute("aria-autocomplete","list");input.setAttribute("aria-expanded","false");input.setAttribute("aria-controls",panel.id);
+   let matches=[],active=-1;
+   const close=()=>{panel.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");active=-1;};
+   const choose=d=>{input.value=valueOf(d);input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));close();};
+   const paint=()=>{
+    const q=input.value.trim().toLowerCase();
+    matches=items.filter(d=>!q||[d.name,d.province,d.tagline,...(d.highlights||[]),labelOf(d)].join(" ").toLowerCase().includes(q));
+    matches.sort((a,b)=>{if(!q){const ai=popular.indexOf(valueOf(a)),bi=popular.indexOf(valueOf(b));return (ai<0?99:ai)-(bi<0?99:bi)||a.name.localeCompare(b.name);}const av=valueOf(a).toLowerCase(),bv=valueOf(b).toLowerCase();return (av.startsWith(q)?0:av.includes(q)?1:2)-(bv.startsWith(q)?0:bv.includes(q)?1:2)||a.name.localeCompare(b.name);});
+    matches=matches.slice(0,7);active=-1;panel.replaceChildren();
+    if(!matches.length){const empty=document.createElement("div");empty.className="location-suggestion-empty";empty.textContent="No matching suggestion. You can continue with your typed location.";panel.appendChild(empty);}
+    else matches.forEach((d,i)=>{const button=document.createElement("button");button.type="button";button.className="location-suggestion";button.setAttribute("role","option");button.setAttribute("aria-selected","false");button.id=panel.id+"-"+i;const name=document.createElement("strong"),meta=document.createElement("small");name.textContent=labelOf(d);meta.textContent=d.province+" Province · Nepal";button.append(name,meta);button.addEventListener("pointerdown",e=>{e.preventDefault();choose(d);});panel.appendChild(button);});
+    panel.hidden=false;input.setAttribute("aria-expanded","true");
+   };
+   input.addEventListener("focus",paint);input.addEventListener("input",paint);
+   input.addEventListener("keydown",e=>{
+    if(panel.hidden&&(e.key==="ArrowDown"||e.key==="ArrowUp")){paint();e.preventDefault();return;}
+    if(e.key==="Escape"){close();return;}
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();active=(active+1)%matches.length;}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();active=(active-1+matches.length)%matches.length;}
+    else if(e.key==="Enter"&&!panel.hidden&&active>=0&&matches[active]){e.preventDefault();choose(matches[active]);return;}
+    else return;
+    [...panel.children].forEach((node,i)=>{node.setAttribute("aria-selected",String(i===active));if(i===active){input.setAttribute("aria-activedescendant",node.id);node.scrollIntoView({block:"nearest"});}});
+   });
+   input.addEventListener("blur",()=>setTimeout(close,120));
+  });
+ }
+ fetch("/api/marketplace").then(r=>{if(!r.ok)throw new Error("Destination catalogue unavailable");return r.json();}).then(data=>attach(data.destinations||[])).catch(()=>{fields.forEach(input=>input.setAttribute("aria-label",input.getAttribute("aria-label")+" · manual entry available"));});
+})();
