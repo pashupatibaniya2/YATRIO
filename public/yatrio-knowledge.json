@@ -100,7 +100,14 @@
         "cybersource",
         "nabil epg",
         "qr payment",
-        "foreign payment"
+        "foreign payment",
+        "international",
+        "internationally",
+        "pay internationally",
+        "settlement in nepal",
+        "settle in nepal",
+        "receive money in nepal",
+        "payment methods"
       ],
       "answer": "Use only payment methods marked available in YATRIO's live checkout. YATRIO's intended settlement model is NPR settlement to its Nepal business account, while the payer may use supported national or international methods. The supported list depends on the merchant accounts and gateways actually activated; a provider mentioned in YATRIO information is not necessarily live. Bank-transfer instructions appear only after verified business-account details are configured. A bank-transfer reference or screenshot is not proof of payment: YATRIO must verify cleared funds in its bank account. Card and cross-border methods require acquiring-provider approval and may have country, card and eligibility restrictions. A booking is confirmed only after server-side payment verification and YATRIO confirms the booking. Never send money to a personal account or share wallet PINs/OTPs. If payment is pending or failed, check My Trips and contact support with the booking reference.",
       "links": [
