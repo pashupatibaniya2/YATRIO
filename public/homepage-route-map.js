@@ -36,7 +36,7 @@ const connectionLayer=document.createElementNS(ns,"g");connectionLayer.setAttrib
 const hubX=x(85.324),hubY=y(27.7172);["pokhara","chitwan","lumbini","janakpur","biratnagar","dharan","ilam","nepalgunj","dhangadhi"].forEach(k=>{if(!coords[k])return;const p=coords[k],px=x(p[1]),py=y(p[0]),midX=(hubX+px)/2,midY=Math.min(hubY,py)-24;const path=document.createElementNS(ns,"path");path.setAttribute("d","M"+hubX+" "+hubY+" Q"+midX+" "+midY+" "+px+" "+py);connectionLayer.appendChild(path);});
 map.insertBefore(connectionLayer,markerLayer);
 function addOption(name){const select=document.getElementById("to");if(!select)return;let opt=[...select.options].find(o=>o.value.toLowerCase()===name.toLowerCase());if(!opt){opt=document.createElement("option");opt.value=name;opt.textContent=name;select.add(opt);}select.value=opt.value;}
-function choose(name,slug,node){addOption(name);selected.textContent="Kathmandu → "+name+" · selected · choose Search selected route";map.querySelectorAll(".map-node:not(.hub)").forEach(n=>n.classList.remove("chosen"));if(node)node.classList.add("chosen");const dest=window.__YATRIO_DEST_META?.[slug];const meta=document.getElementById("mapLocationMeta");if(meta)meta.textContent=(dest?.province||"Nepal")+" · "+(dest?.tagline||"Explore this destination");}
+function choose(name,slug,node){addOption(name);const homeTo=document.getElementById("homeRouteTo"),homeFrom=document.getElementById("homeRouteFrom"),from=(homeFrom?.value||"Kathmandu").trim();if(homeTo){homeTo.value=name;homeTo.dispatchEvent(new Event("input",{bubbles:true}));}selected.textContent=from+" → "+name+" · ready to search";map.querySelectorAll(".map-node:not(.hub)").forEach(n=>n.classList.remove("chosen"));if(node)node.classList.add("chosen");const dest=window.__YATRIO_DEST_META?.[slug];const meta=document.getElementById("mapLocationMeta");if(meta)meta.textContent=(dest?.province||"Nepal")+" Province · "+(dest?.tagline||"Explore this destination");}
 async function build(){
  let destinations=[];
  try{const r=await fetch("/api/marketplace");if(r.ok){const d=await r.json();destinations=d.destinations||[];}}catch(e){}
@@ -53,17 +53,8 @@ async function build(){
   const tip=document.createElementNS(ns,"title");tip.textContent=d.name+" · "+d.province+" Province";g.appendChild(tip);markerLayer.appendChild(g);
  });
  const count=document.createElement("div");count.className="map-coverage";count.id="mapLocationMeta";count.textContent=destinations.filter(d=>coords[d.slug]).length+" mapped destinations · all seven provinces · select any pin";
- const tools=document.createElement("div");tools.className="map-explore-tools";
- const label=document.createElement("label");label.textContent="Explore by province";
- const filter=document.createElement("select");filter.id="homeMapProvince";filter.setAttribute("aria-label","Filter map destinations by province");
- filter.innerHTML='<option value="all">All seven provinces</option>'+["Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpashchim"].map(p=>'<option value="'+p+'">'+p+' Province</option>').join("");
- filter.addEventListener("change",()=>{[...markerLayer.children].forEach(g=>{const slug=Object.keys(coords).find(k=>{const p=coords[k];return g.getAttribute("transform")==="translate("+x(p[1]).toFixed(1)+" "+y(p[0]).toFixed(1)+")"});const d=window.__YATRIO_DEST_META?.[slug];g.style.opacity=filter.value==="all"||d?.province===filter.value?"1":".12";g.style.pointerEvents=filter.value==="all"||d?.province===filter.value?"auto":"none";});count.textContent=(filter.value==="all"?"All Nepal":filter.value+" Province")+" · choose a highlighted pin";});
- tools.append(label,filter,count);
- const ideas=document.createElement("div");ideas.className="map-route-ideas";ideas.setAttribute("aria-label","Suggested Nepal journeys");
- const rec=[["Kathmandu","Pokhara","Himalayan views"],["Kathmandu","Chitwan","Wildlife & jungle"],["Kathmandu","Janakpur","Mithila heritage"],["Kathmandu","Ilam","Tea gardens"],["Pokhara","Jomsom","Mustang gateway"],["Nepalgunj","Jumla","Karnali adventure"],["Dhangadhi","Khaptad","Far-west nature"]];
- rec.forEach(([a,b,desc])=>{const btn=document.createElement("button");btn.type="button";btn.textContent=a+" → "+b+" · "+desc;btn.addEventListener("click",()=>{document.getElementById("from").value=a;choose(b,b.toLowerCase().replaceAll(" ","-"),null);});ideas.appendChild(btn);});
- const copy=document.querySelector("#route-map .route-map-copy");if(copy){let oldTools=copy.querySelector(".map-explore-tools");if(oldTools)oldTools.remove();copy.append(tools,ideas);}
- const oldCaption=map.querySelector(".map-caption");if(oldCaption)oldCaption.textContent="61 DESTINATIONS ACROSS ALL 7 PROVINCES · SELECT A PIN";
+ const copy=document.querySelector("#route-map .route-map-copy");if(copy){copy.querySelector("#mapLocationMeta")?.remove();copy.append(count);}
+ const oldCaption=map.querySelector(".map-caption");if(oldCaption)oldCaption.textContent=destinations.filter(d=>coords[d.slug]).length+" DESTINATIONS ACROSS ALL 7 PROVINCES · SELECT A PIN";
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build,{once:true});else build();
 })();
