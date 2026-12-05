@@ -83,8 +83,8 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
 <header><div class="wrap nav"><div class="brand"><span class="brandmark">Y</span>yatrio</div><div class="navright"><a href="/travel.html">Explore all travel</a><a href="/fleet-showroom.html">3D Fleet showroom</a><a href="/operator-compare.html">Compare operators</a><a href="/plan.html">Plan a trip</a><a href="/explore.html">Browse stays & experiences</a><a href="/traveller-dashboard.html">My account</a><a href="/marketplace-account.html">My bookings</a><a href="/my-trips.html">My trips & reviews</a><a href="/become-a-partner.html">Become a partner</a><button class="navbtn" onclick="document.getElementById('from').focus()">Book a bus</button></div></div></header>
 <section class="hero"><div class="hero-scene" aria-hidden="true"><div class="scene-sun"></div><div class="mountain one"></div><div class="mountain two"></div><div class="mountain three"></div><div class="scene-road"></div><div class="scene-label">Nepal · Made for discovery</div><div class="scene-bus">YATRIO EXPRESS</div></div><div class="wrap"><div class="eyebrow">NEPAL-FIRST BUS BOOKING & TRAVEL DISCOVERY</div><h1>Book your bus journey across Nepal.</h1><p>Find routes across all seven provinces, compare available bus services and choose your seat. Discover destination guides and onward travel experiences in one Nepal-focused platform.</p></div></section>
 <div class="wrap"><form class="searchbox" id="searchForm">
-<div class="field"><label>Leaving from</label><select id="from" aria-label="Departure city or destination"><option value="Kathmandu">Kathmandu · Bagmati</option><option value="Pokhara">Pokhara · Gandaki</option></select></div>
-<div class="field"><label>Going to</label><select id="to" aria-label="Destination city or place"><option value="Pokhara">Pokhara · Gandaki</option><option value="Sauraha">Chitwan · Sauraha gateway</option></select></div>
+<div class="field"><label for="from">Leaving from</label><input id="from" name="from" type="text" list="homeNepalPlaces" value="Kathmandu" placeholder="Type a city or destination" autocomplete="off" required aria-label="Departure place across Nepal"></div>
+<div class="field"><label for="to">Going to</label><input id="to" name="to" type="text" list="homeNepalPlaces" value="Pokhara" placeholder="Type a destination" autocomplete="off" required aria-label="Destination across Nepal"></div>
 <div class="field"><label>Journey date</label><input type="date" id="date" required></div>
 <button class="searchbtn" type="submit">Search buses →</button>
 </form></div>
@@ -141,29 +141,9 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
   if(!from||!to||!Array.isArray(items))return;
   const aliases={"chitwan":{value:"Sauraha",label:"Chitwan · Sauraha gateway"},"lalitpur":{value:"Lalitpur",label:"Lalitpur (Patan)"}};
   const selectedFrom=from.value||"Kathmandu",selectedTo=to.value||"Pokhara";
-  const provinces=["Koshi","Madhesh","Bagmati","Gandaki","Lumbini","Karnali","Sudurpashchim"];
-  function fill(select,selected,placeholder){
-   select.innerHTML='<option value="">'+placeholder+'</option>';
-   provinces.forEach(province=>{
-    const group=document.createElement("optgroup");group.label=province+" Province";
-    items.filter(d=>d.province===province).sort((a,b)=>a.name.localeCompare(b.name)).forEach(d=>{
-     const alias=aliases[d.slug],option=document.createElement("option");
-     option.value=alias?alias.value:d.name;
-     option.textContent=(alias?alias.label:d.name)+" · "+province;
-     option.dataset.destinationSlug=d.slug;
-     group.appendChild(option);
-    });
-    if(group.children.length)select.appendChild(group);
-   });
-   if(selected&&!Array.from(select.options).some(o=>o.value.toLowerCase()===selected.toLowerCase())){
-    const option=document.createElement("option");option.value=selected;option.textContent=selected+" · custom route";select.add(option);
-   }
-   select.value=selected;
-  }
-  fill(from,selectedFrom,"Choose departure place");
-  fill(to,selectedTo,"Choose destination");
-  from.setAttribute("aria-label","Departure place · all Nepal destinations");
-  to.setAttribute("aria-label","Destination · all Nepal destinations");
+  from.value=selectedFrom;to.value=selectedTo;
+  from.setAttribute("aria-label","Departure place · type or choose from all Nepal destinations");
+  to.setAttribute("aria-label","Destination · type or choose from all Nepal destinations");
   const suggestions=document.getElementById("homeNepalPlaces");
   if(suggestions)suggestions.innerHTML=items.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(d=>{const alias=aliases[d.slug],value=alias?alias.value:d.name,label=(alias?alias.label:d.name)+" · "+d.province+" Province";return '<option value="'+esc(value)+'" label="'+esc(label)+'"></option>'}).join("");
   const homeFrom=document.getElementById("homeRouteFrom"),homeTo=document.getElementById("homeRouteTo"),homeDate=document.getElementById("homeRouteDate");
@@ -193,7 +173,7 @@ function clearJourneyCompare(){compareSchedules=[];document.querySelectorAll("[d
 function refundAtDeparture(x){const rules=x.cancellation_policy?.rules||[];const hours=(new Date(x.departure_at)-Date.now())/3600000;const tier=rules.find(t=>hours>=Number(t.min_hours??0)&&hours<Number(t.max_hours??Infinity))||rules[rules.length-1];return tier?Number(tier.refund_percent):null}
 function renderJourneyCompare(){const panel=document.getElementById("journeyCompare"),body=document.getElementById("journeyCompareBody");if(!panel||!body)return;const rows=compareSchedules.map(id=>busBySchedule[id]).filter(Boolean);panel.classList.toggle("show",rows.length>0);if(!rows.length){body.innerHTML="";return}const fares=rows.map(x=>Number(x.fare)||0),maxFare=Math.max(...fares,1),maxSeats=Math.max(...rows.map(x=>Number(x.available_seats)||0),1),maxAmenities=Math.max(...rows.map(x=>(x.amenities||[]).length),1);const scored=rows.map(x=>{const refund=refundAtDeparture(x);const score=(40*(1-(Number(x.fare)||0)/maxFare))+(20*Math.min(1,(Number(x.available_seats)||0)/maxSeats))+(20*Math.min(1,(x.amenities||[]).length/maxAmenities))+(20*(refund===null?0:refund/100));return {id:x.schedule_id,score}});const best=scored.sort((a,b)=>b.score-a.score)[0];body.innerHTML='<div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>What matters</th>'+rows.map(x=>'<th>'+esc(x.operator_name)+'</th>').join("")+'</tr></thead><tbody><tr><td>Bus / type</td>'+rows.map(x=>'<td>'+esc(x.bus_name)+' · '+esc(x.bus_type)+'</td>').join("")+'</tr><tr><td>Departure → arrival</td>'+rows.map(x=>'<td>'+esc(localTime(x.departure_at))+' → '+esc(localTime(x.arrival_at))+'<br>'+esc(x.duration_label)+'</td>').join("")+'</tr><tr><td>Fare / passenger</td>'+rows.map(x=>'<td>'+esc(money(x.fare))+'</td>').join("")+'</tr><tr><td>Available seats</td>'+rows.map(x=>'<td>'+Number(x.available_seats)+'</td>').join("")+'</tr><tr><td>Amenities</td>'+rows.map(x=>'<td>'+esc((x.amenities||[]).map(a=>a.replace(/_/g," ")).join(", ")||"Not listed")+'</td>').join("")+'</tr><tr><td>Estimated refund if cancelled now</td>'+rows.map(x=>{const n=refundAtDeparture(x);return '<td>'+(n===null?"Not published":n+"%")+"</td>"}).join("")+'</tr><tr><td>Recommendation</td>'+rows.map(x=>'<td class="'+(x.schedule_id===best.id?"best":"")+'">'+(x.schedule_id===best.id?"★ Best value (balanced score)":"—")+"</td>").join("")+'</tr><tr><td></td>'+rows.map(x=>'<td><button class="selectbtn" onclick="openSeats(\''+esc(x.schedule_id)+'\')">Choose this bus</button></td>').join("")+'</tr></tbody></table></div><p class="compare-note">Best value is a transparent guide, not a guarantee: 40% fare, 20% seat availability, 20% listed amenities and 20% estimated refund. Departure time is shown for your judgement, not scored. Missing data is not invented. Refund estimates use the displayed policy and current time; actual refunds require review.</p>'}
 function searchReturnPath(){const p=new URLSearchParams({from:document.getElementById("from").value,to:document.getElementById("to").value,date:document.getElementById("date").value});return "/?"+p.toString()}
-document.getElementById("date").min=dateToday();document.getElementById("date").value=dateTomorrow();const homeJourneyDate=document.getElementById("homeRouteDate");if(homeJourneyDate){homeJourneyDate.min=dateToday();homeJourneyDate.value=dateTomorrow();}const routeParams=new URLSearchParams(location.search);const routeFrom=routeParams.get("from"),routeTo=routeParams.get("to"),routeDate=routeParams.get("date");function ensureSearchOption(select,value){if(!value)return;let option=Array.from(select.options).find(o=>o.value.toLowerCase()===value.toLowerCase());if(!option){option=new Option(value,value);select.add(option);}select.value=option.value;}ensureSearchOption(document.getElementById("from"),routeFrom);ensureSearchOption(document.getElementById("to"),routeTo);if(routeDate&&/^\d{4}-\d{2}-\d{2}$/.test(routeDate)){const applyMapJourneyDate=()=>{const field=document.getElementById("date");if(field){field.min=dateToday();field.value=routeDate;}};applyMapJourneyDate();setTimeout(applyMapJourneyDate,250);}
+document.getElementById("date").min=dateToday();document.getElementById("date").value=dateTomorrow();const homeJourneyDate=document.getElementById("homeRouteDate");if(homeJourneyDate){homeJourneyDate.min=dateToday();homeJourneyDate.value=dateTomorrow();}const routeParams=new URLSearchParams(location.search);const routeFrom=routeParams.get("from"),routeTo=routeParams.get("to"),routeDate=routeParams.get("date");function ensureSearchOption(field,value){if(!field||!value)return;field.value=String(value).trim();}ensureSearchOption(document.getElementById("from"),routeFrom);ensureSearchOption(document.getElementById("to"),routeTo);if(routeDate&&/^\d{4}-\d{2}-\d{2}$/.test(routeDate)){const applyMapJourneyDate=()=>{const field=document.getElementById("date");if(field){field.min=dateToday();field.value=routeDate;}};applyMapJourneyDate();setTimeout(applyMapJourneyDate,250);}
 function localTime(v){return new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kathmandu"}).format(new Date(v))}
 function prettyDate(v){return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kathmandu"}).format(new Date(v))}
 function updateHomeMapSelection(){const from=(document.getElementById("homeRouteFrom")?.value||"Kathmandu").trim(),to=(document.getElementById("homeRouteTo")?.value||"").trim(),selected=document.getElementById("mapSelected");if(selected)selected.textContent=to?from+" → "+(to==="Sauraha"?"Chitwan":to)+" · ready to search":"Choose a destination to continue";document.querySelectorAll(".map-node:not(.hub)").forEach(n=>n.classList.toggle("chosen",!!to&&n.getAttribute("aria-label").toLowerCase().includes(to.toLowerCase())))}
@@ -320,10 +300,8 @@ searchBuses();
     if(!params.has("source")||params.get("source")!=="map")return;
     const from=params.get("from"),to=params.get("to"),date=params.get("date");
     function setPlace(id,value){
-      const select=document.getElementById(id);if(!select||!value)return;
-      let option=Array.from(select.options).find(item=>item.value.toLowerCase()===value.toLowerCase());
-      if(!option){option=document.createElement("option");option.value=value;option.textContent=value+" · selected map destination";select.add(option);}
-      select.value=option.value;
+      const field=document.getElementById(id);if(!field||!value)return;
+      field.value=value;
     }
     setPlace("from",from);setPlace("to",to);
     const dateField=document.getElementById("date");
