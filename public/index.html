@@ -167,7 +167,7 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
    const valueOf=d=>aliases[d.slug]?.value||d.name;
    const labelOf=d=>aliases[d.slug]?.label||d.name;
    function close(){panel.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");active=-1;}
-   function choose(d){input.value=valueOf(d);close();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));}
+   function choose(d){input.value=valueOf(d);input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));close();}
    function paint(){
     const q=input.value.trim().toLowerCase();
     matches=items.filter(d=>!q||[d.name,d.province,d.tagline,...(d.highlights||[]),labelOf(d)].join(" ").toLowerCase().includes(q));
