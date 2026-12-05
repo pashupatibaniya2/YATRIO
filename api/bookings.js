@@ -4,6 +4,8 @@ export const access = "user";
 export const methods = ["POST"];
 export default async function(req,res) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
+  const paymentProvider = String(body.payment_provider || "");
+  const holdMinutes = paymentProvider === "bank_transfer" ? 30 : 8;
   const scheduleId = String(body.schedule_id || "");
   const name = String(body.passenger_name || "").trim();
   const phone = String(body.passenger_phone || "").trim();
@@ -17,10 +19,14 @@ export default async function(req,res) {
     [scheduleId]
   );
   if (!scheduleRows.length) return res.status(404).json({error:"This departure is no longer available."});
+  if(paymentProvider==="bank_transfer"){
+    const method=await db.query("SELECT enabled,account_holder,bank_name,account_number FROM yatrio_payment_method_settings WHERE method_code='bank_transfer' LIMIT 1");
+    if(!method.rows.length||!method.rows[0].enabled||!method.rows[0].account_holder||!method.rows[0].bank_name||!method.rows[0].account_number)return res.status(503).json({error:"Nepal bank transfer is not configured for checkout yet."});
+  }
   const token = crypto.randomUUID();
   const held = await db.query(
-    "UPDATE seat_inventory SET status='held', hold_token=$1, hold_expires_at=now()+interval '8 minutes' WHERE schedule_id=$2 AND id=ANY($3::uuid[]) AND (status='available' OR (status='held' AND hold_expires_at < now())) RETURNING id, seat_id",
-    [token,scheduleId,seatIds]
+    "UPDATE seat_inventory SET status='held', hold_token=$1, hold_expires_at=now()+($4::int * interval '1 minute') WHERE schedule_id=$2 AND id=ANY($3::uuid[]) AND (status='available' OR (status='held' AND hold_expires_at < now())) RETURNING id, seat_id",
+    [token,scheduleId,seatIds,holdMinutes]
   );
   if (held.rows.length !== seatIds.length) {
     await db.query("UPDATE seat_inventory SET status='available', hold_token=NULL, hold_expires_at=NULL, booking_id=NULL WHERE hold_token=$1",[token]);
@@ -35,13 +41,13 @@ export default async function(req,res) {
   const pnr = "YT" + crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase();
   try {
     const created = await db.query(
-      "INSERT INTO bookings (pnr,schedule_id,passenger_name,passenger_email,passenger_phone,seat_numbers,total_amount,status,payment_mode,customer_user_id,operator_id,commission_rate,commission_amount,provider_payout_amount,currency,hold_expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,'awaiting_payment','unpaid',$8,$9,$10,$11,$12,'NPR',now()+interval '8 minutes') RETURNING id,pnr,total_amount,status,created_at,commission_amount,provider_payout_amount,hold_expires_at",
-      [pnr,scheduleId,name,email,phone,seatRows.map(x=>x.seat_number),gross,req.user?.id ? String(req.user.id) : null,scheduleRows[0].operator_id,rate,commission,payout]
+      "INSERT INTO bookings (pnr,schedule_id,passenger_name,passenger_email,passenger_phone,seat_numbers,total_amount,status,payment_mode,customer_user_id,operator_id,commission_rate,commission_amount,provider_payout_amount,currency,hold_expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,'awaiting_payment','unpaid',$8,$9,$10,$11,$12,'NPR',now()+($13::int * interval '1 minute')) RETURNING id,pnr,total_amount,status,created_at,commission_amount,provider_payout_amount,hold_expires_at",
+      [pnr,scheduleId,name,email,phone,seatRows.map(x=>x.seat_number),gross,req.user?.id ? String(req.user.id) : null,scheduleRows[0].operator_id,rate,commission,payout,holdMinutes]
     );
     const linked=await db.query("UPDATE seat_inventory SET booking_id=$1 WHERE hold_token=$2 AND status='held' AND hold_expires_at > now() RETURNING id",[created.rows[0].id,token]);
     if(linked.rows.length!==seatIds.length) throw new Error("The seat hold expired before the reservation could be completed. Please select seats again.");
     try { await notifyBooking({userId:String(req.user?.id||""),bookingType:"bus",bookingId:created.rows[0].id,bookingRef:created.rows[0].pnr,eventType:"bus_request",to:email,phone,name,service:"Bus journey",amount:gross,currency:"NPR",details:"Seats: "+seatRows.map(x=>x.seat_number).join(", ")}); } catch(e) { console.error("Booking notification could not be recorded."); }
-    res.status(201).json({booking:created.rows[0], seats:seatRows.map(x=>x.seat_number), hold_expires_in_minutes:8, payment_required:true, message:"Reservation reference created. Payment is required; the booking is not a confirmed ticket until the wallet provider verifies payment."});
+    res.status(201).json({booking:created.rows[0], seats:seatRows.map(x=>x.seat_number), hold_expires_in_minutes:holdMinutes, payment_required:true, message:"Reservation reference created. Payment is required; the booking is not a confirmed ticket until the wallet provider verifies payment."});
   } catch (e) {
     await db.query("UPDATE bookings SET status='expired' WHERE pnr=$1 AND status='awaiting_payment'",[pnr]);
     await db.query("UPDATE seat_inventory SET status='available',hold_token=NULL,hold_expires_at=NULL,booking_id=NULL WHERE hold_token=$1",[token]);
