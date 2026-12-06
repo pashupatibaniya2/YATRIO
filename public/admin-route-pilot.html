@@ -31,20 +31,19 @@ var pct=list.length?Math.round(done/list.length*100):0;
 var bookable=Number(r.future_departures)>0&&Number(r.verified_operators)>0;
 var facts='<div class="routefacts"><div class="fact"><b>'+esc(r.distance_km)+' km</b><span>Approx. distance</span></div><div class="fact"><b>'+esc(r.future_departures)+'</b><span>Future departures</span></div><div class="fact"><b>'+esc(r.verified_operators)+'</b><span>Verified operators on route</span></div></div>';
 var taskHtml=list.map(function(t){
-return '<div class="task"><input type="checkbox" id="c-'+esc(t.task_key)+'-'+esc(r.id)+'" '+(t.is_complete?'checked':'')+'><div><label for="c-'+esc(t.task_key)+'-'+esc(r.id)+'">'+esc(t.task_label)+'</label><small>Evidence note required before marking complete</small><textarea id="n-'+esc(t.task_key)+'-'+esc(r.id)+'" placeholder="Record who confirmed it, date, reference or outstanding issue…">'+esc(t.notes||"")+'</textarea></div></div>';
+return '<div class="task"><input type="checkbox" data-route="'+esc(r.id)+'" data-task-key="'+esc(t.task_key)+'" id="c-'+esc(t.task_key)+'-'+esc(r.id)+'" '+(t.is_complete?'checked':'')+'><div><label for="c-'+esc(t.task_key)+'-'+esc(r.id)+'">'+esc(t.task_label)+'</label><small>Evidence note required before marking complete</small><textarea id="n-'+esc(t.task_key)+'-'+esc(r.id)+'" placeholder="Record who confirmed it, date, reference or outstanding issue…">'+esc(t.notes||"")+'</textarea></div></div>';
 }).join("");
 return '<article class="route"><div class="routehead"><div><h3>'+esc(r.origin)+' → '+esc(r.destination)+'</h3><div class="meta">'+esc(r.duration_label)+' · '+esc(r.distance_km)+' km route record</div></div><span class="pill '+(bookable?'good':'warn')+'">'+(bookable?'Live schedule found':'Not launch-ready')+'</span></div>'+facts+'<div class="muted">Preparation checklist: '+done+'/'+list.length+' completed</div><div class="progress"><i style="width:'+pct+'%"></i></div><div class="tasklist">'+taskHtml+'</div><button class="save" data-route="'+esc(r.id)+'">Save route checklist</button></article>';
 }).join("")||'<div class="empty">No route records found.</div>';
 document.querySelectorAll(".save").forEach(function(btn){btn.addEventListener("click",function(){saveRoute(btn.getAttribute("data-route"),btn)})});
 }
 async function saveRoute(routeId,button){
-var routeTasks=Array.from(document.querySelectorAll('[id$="-'+routeId+'"]')).filter(function(el){return el.id.indexOf("c-")===0});
+var routeTasks=Array.from(document.querySelectorAll('.task input[type="checkbox"][data-route="'+routeId+'"]'));
 button.disabled=true;button.textContent="Saving…";
 try{
 for(var i=0;i<routeTasks.length;i++){
-var checkbox=routeTasks[i],parts=checkbox.id.split("-"),key=parts.slice(1,-5).join("-");
-var idSuffix="-"+routeId;
-var note=document.getElementById("n-"+key+idSuffix);
+var checkbox=routeTasks[i],key=checkbox.getAttribute("data-task-key");
+var note=document.getElementById("n-"+key+"-"+routeId);
 var response=await fetch("/api/admin-route-pilot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({route_id:routeId,task_key:key,is_complete:checkbox.checked,notes:note?note.value:""})});
 var result=await response.json();
 if(!response.ok)throw new Error(result.error||"Could not save checklist.");
