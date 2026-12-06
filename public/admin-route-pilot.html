@@ -6,10 +6,10 @@
 </style></head><body>
 <div class="shell"><aside class="side"><a href="/" class="brand">YATRIO<small>OPERATIONS CENTRE</small></a><div class="navlabel">Workspace</div><nav class="nav"><a href="/admin.html">Overview</a><a href="/admin-command-centre.html">Command centre</a><a href="/admin-onboarding.html">Partner onboarding</a><a href="/admin-operators.html">Bus operators</a><a href="/admin-acquisition.html">Regional acquisition</a><a class="active" href="/admin-route-pilot.html">Route pilot</a><a href="/admin-payments.html">Payments</a><a href="/">Public website</a></nav></aside>
 <main class="main"><header class="top"><span>YATRIO / Administration / Route pilot</span><b style="font-size:11px">ADMINISTRATOR</b></header><div class="content">
-<div class="eyebrow">Controlled launch · five corridors</div><h1>Route Pilot Control</h1><p class="sub">Prepare the first five Kathmandu corridors with real operators, safe vehicles, verified schedules and a documented operating process.</p>
+<div class="eyebrow">Controlled launch · five corridors</div><h1>Route Pilot Control</h1><p class="sub">Review all published destinations across Nepal, inspect currently configured bus corridors, and prepare a staged nationwide network without treating destination listings as confirmed bus services.</p>
 <div class="notice"><b>Important:</b> This is an internal preparation tracker, not a public launch switch. Checking an item records an administrator attestation and evidence note; it does not independently verify documents or make a route bookable. Demo operators and sample inventory are excluded from real-network counts.</div>
 <div id="metrics" class="metrics"><div class="metric"><label>Loading</label><strong>—</strong><small>Reading live route data</small></div></div>
-<section class="panel"><h2>Five-route pilot baseline</h2><p class="muted">These are the five route records currently configured in YATRIO. Pilot order is a planning recommendation, not a confirmed commercial commitment.</p><div id="routes" class="routes"><div class="empty">Loading route readiness…</div></div></section>
+<section class="panel"><h2>All Nepal destination coverage</h2><p class="muted">Browse the published destination guides across all seven provinces. “Configured route” means an exact destination match in the route database; “Destination only” means no exact bus corridor is currently configured. This does not imply road access or bus service availability.</p><div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0"><input id="destinationSearch" type="search" placeholder="Search destination or province…" aria-label="Search destinations" style="flex:1;min-width:190px;border:1px solid #dbe5e9;border-radius:9px;padding:10px;font:12px DM Sans"><select id="provinceFilter" aria-label="Filter by province" style="min-width:170px;border:1px solid #dbe5e9;border-radius:9px;padding:10px;font:12px DM Sans"><option value="">All provinces</option></select></div><div id="provinceSummary" style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0"></div><div id="destinationGrid" class="routes"><div class="empty">Loading nationwide destination catalogue…</div></div></section><section class="panel"><h2>Currently configured bus routes</h2><p class="muted">These are actual route records currently configured in the transport database. The nationwide destination catalogue is broader and does not create bus routes automatically.</p><div id="routes" class="routes"><div class="empty">Loading route readiness…</div></div></section>
 <section class="panel"><h2>Launch operating rules</h2><p class="muted">Before opening any route to passengers, require a fully verified non-demo operator, approved bus and driver records, a real future departure, complete seat inventory, agreed fare and cancellation terms, working payment settlement, and tested customer escalation. Keep a route closed if any critical gate is missing.</p><p class="footer" id="updated">Live data refreshes when this page is opened. No test bookings or payments are created by this dashboard.</p></section>
 </div></main></div>
 <script>
@@ -19,11 +19,25 @@ var labels={operator_agreement:"Operator partnership terms agreed",route_survey:
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function metric(label,value,detail){return '<div class="metric"><label>'+esc(label)+'</label><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></div>'}
 function render(data){
-var n=data.network||{},routes=data.routes||[],tasks=data.tasks||[];
+var n=data.network||{},routes=data.routes||[],tasks=data.tasks||[],destinations=data.destinations||[],provinces=data.province_summary||[];
 var completed=tasks.filter(function(t){return t.is_complete}).length;
 var total=tasks.length;
-document.getElementById("metrics").innerHTML=metric("Pilot routes",routes.length,"Configured corridors")+metric("Verified real operators",n.approved_operators||0,"Approved non-demo accounts")+metric("Pending real operators",n.pending_real_operators||0,"Awaiting verification")+metric("Real active buses",n.active_real_buses||0,"Approved operator fleet")+metric("Real future departures",n.real_future_departures||0,"Scheduled with approved operators");
-document.getElementById("updated").textContent="Checklist progress: "+completed+" of "+total+" items recorded across all configured routes. Data timestamp: "+new Date(data.generated_at).toLocaleString()+".";
+document.getElementById("metrics").innerHTML=metric("Nepal destinations",destinations.length,"Published destination guides")+metric("Configured bus routes",routes.length,"Actual route records")+metric("Verified real operators",n.approved_operators||0,"Approved non-demo accounts")+metric("Pending real operators",n.pending_real_operators||0,"Awaiting verification")+metric("Real active buses",n.active_real_buses||0,"Approved operator fleet")+metric("Real future departures",n.real_future_departures||0,"Scheduled with approved operators");
+document.getElementById("updated").textContent="Checklist progress: "+completed+" of "+total+" items recorded across configured routes. Nationwide destination catalogue: "+destinations.length+" places across "+provinces.length+" provinces. Data timestamp: "+new Date(data.generated_at).toLocaleString()+".";
+var provinceSelect=document.getElementById("provinceFilter");
+if(provinceSelect.options.length===1){provinces.forEach(function(p){var option=document.createElement("option");option.value=p.province;option.textContent=p.province+" ("+p.destination_count+")";provinceSelect.appendChild(option);});}
+document.getElementById("provinceSummary").innerHTML=provinces.map(function(p){return '<span class="pill">'+esc(p.province)+' · '+esc(p.destination_count)+' places</span>';}).join("");
+function renderDestinations(){
+ var term=(document.getElementById("destinationSearch").value||"").toLowerCase(),province=provinceSelect.value;
+ var filtered=destinations.filter(function(d){return (!province||d.province===province)&&(!term||(d.name+" "+d.province+" "+d.tagline).toLowerCase().indexOf(term)>=0);});
+ document.getElementById("destinationGrid").innerHTML=filtered.map(function(d){
+  var has=Number(d.configured_route_count)>0;
+  return '<article class="route"><div class="routehead"><div><h3>'+esc(d.name)+'</h3><div class="meta">'+esc(d.province)+' Province</div></div><span class="pill '+(has?"good":"warn")+'">'+(has?"Configured route":"Destination only")+'</span></div><p class="muted">'+esc(d.tagline)+'</p><div class="meta">Exact configured route matches: '+esc(d.configured_route_count)+'</div></article>';
+ }).join("")||'<div class="empty">No destinations match this filter.</div>';
+}
+document.getElementById("destinationSearch").addEventListener("input",renderDestinations);
+provinceSelect.addEventListener("change",renderDestinations);
+renderDestinations();
 document.getElementById("routes").innerHTML=routes.map(function(r){
 var list=tasks.filter(function(t){return t.route_id===r.id});
 var done=list.filter(function(t){return t.is_complete}).length;
