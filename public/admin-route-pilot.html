@@ -69,7 +69,7 @@ finally{button.disabled=false}
 }
 async function load(){
 try{var response=await fetch("/api/admin-route-pilot");var data=await response.json();if(!response.ok)throw new Error(data.error||"Administrator access required.");render(data)}
-catch(e){document.getElementById("routes").innerHTML='<div class="empty">'+esc(e.message)+'</div>';document.getElementById("metrics").innerHTML=metric("Access","Restricted","Sign in with an administrator account")}
+catch(e){var message=e.message==="login_required"?"Administrator sign-in required. Please sign in and reload this page.":e.message;document.getElementById("routes").innerHTML='<div class="empty">'+esc(message)+'</div>';document.getElementById("destinationGrid").innerHTML='<div class="empty">'+esc(message)+'</div>';document.getElementById("metrics").innerHTML=metric("Access","Restricted","Sign in with an administrator account");document.getElementById("provinceSummary").innerHTML="";}
 }
 load();
 })();
