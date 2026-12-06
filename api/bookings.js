@@ -11,8 +11,12 @@ export default async function(req,res) {
   const phone = String(body.passenger_phone || "").trim();
   const email = String(body.passenger_email || "").trim();
   const seatIds = Array.isArray(body.seat_ids) ? [...new Set(body.seat_ids.map(String))] : [];
-  if (!/^[0-9a-f-]{36}$/i.test(scheduleId) || !name || !phone || seatIds.length < 1 || seatIds.length > 6 || seatIds.some(x => !/^[0-9a-f-]{36}$/i.test(x))) {
-    return res.status(400).json({error:"Enter passenger name, phone and select 1–6 valid seats."});
+  const phoneDigits = phone.replace(/\D/g, "");
+  const validName = name.length >= 2 && name.length <= 100 && !/[\u0000-\u001f]/.test(name);
+  const validPhone = /^[+()\-\s.\d]+$/.test(phone) && phoneDigits.length >= 7 && phoneDigits.length <= 15;
+  const validEmail = !email || (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  if (!/^[0-9a-f-]{36}$/i.test(scheduleId) || !validName || !validPhone || !validEmail || seatIds.length < 1 || seatIds.length > 6 || seatIds.some(x => !/^[0-9a-f-]{36}$/i.test(x))) {
+    return res.status(400).json({error:"Check the passenger name, mobile number, optional email, and select 1–6 valid seats."});
   }
   const { rows: scheduleRows } = await db.query(
     "SELECT s.fare,s.bus_id,b.operator_id,o.commission_rate FROM schedules s JOIN buses b ON b.id=s.bus_id JOIN operators o ON o.id=b.operator_id WHERE s.id=$1 AND s.status='scheduled' AND s.departure_at > now() AND o.status='approved' AND b.status='active' AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id AND od.review_status='approved')=4 AND (SELECT count(*) FROM operator_documents od WHERE od.operator_id=o.id)=4",
