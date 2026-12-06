@@ -11,7 +11,7 @@ const safe=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function add(t,w="bot",links=[]){const e=document.createElement("div");e.className="ya-msg "+(w==="user"?"ya-user":"ya-bot");let h=safe(t).replace(/\n/g,"<br>");for(const l of links)h+="<br><a href='"+safe(l.href)+"'>"+safe(l.label)+" →</a>";e.innerHTML=h;messages.appendChild(e);messages.scrollTop=messages.scrollHeight}
 const url=p=>location.origin+p;
 const knowledgeEngineReady=new Promise(resolve=>{if(window.YatrioKnowledge)return resolve();const s=document.createElement("script");s.src="/yatrio-knowledge-engine.js";s.onload=resolve;s.onerror=resolve;document.head.appendChild(s)});
-const knowledgeBaseReady=fetch("/yatrio-knowledge.json").then(r=>r.ok?r.json():null).catch(()=>null);
+const knowledgeBaseReady=fetch("/yatrio-knowledge.json").then(async r=>{if(!r.ok)return null;const kb=await r.json();try{const m=await fetch("/api/knowledge-base?audience=passenger").then(x=>x.ok?x.json():null);for(const a of(m?.articles||[]))kb.passenger_faqs.push({...a,links:(a.links||[]).map(x=>[x.label,x.href])})}catch(e){}return kb}).catch(()=>null);
 function open(){panel.classList.add("ya-open");input.focus()}function close(){panel.classList.remove("ya-open")}
 root.querySelector("#ya-launch").onclick=open;root.querySelector(".ya-close").onclick=close;
 add("Namaste! I’m your YATRIO travel assistant. I can help you search bus routes, discover places across Nepal, understand booking steps and find support. What would you like to do?");
