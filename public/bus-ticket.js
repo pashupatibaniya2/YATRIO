@@ -14,7 +14,7 @@ function ticketText(b,j,issued){return [
 "Bus: "+j.bus_name+" · "+j.bus_type,
 "Seats: "+(b.seat_numbers||[]).join(", "),
 "Total: "+money(b.total_amount,b.currency),
-"View in YATRIO: "+location.href
+"This is a booking-details copy, not a transferable boarding pass. The original ticket remains available in the passenger's YATRIO account."
 ].join("\n")}
 async function shareTicket(){
  const data=window.__ticketShare;if(!data)return;
