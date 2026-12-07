@@ -24,6 +24,8 @@ export default async function(req,res) {
   const x=q.rows[0];
   if(!x)return res.status(404).json({error:"This booking could not be found in your account."});
   if(x.status!=="confirmed"||x.payment_status!=="succeeded")return res.status(409).json({error:"A boarding QR is available only for confirmed, payment-verified tickets."});
+  const recent=await db.query("SELECT COUNT(*)::int AS issued FROM operator_admin_audit WHERE actor_user_id=$1 AND action='boarding_qr_issued' AND target_type='bus_booking' AND target_id=$2 AND created_at>now()-interval '10 minutes'",[uid,x.id]);
+  if(Number(recent.rows[0]?.issued||0)>=10)return res.status(429).json({error:"Too many QR refreshes for this ticket. Please wait a few minutes before requesting another code."});
   const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
   const token=b64url(bytes);
   const tokenHash=await sha256(token);
