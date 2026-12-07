@@ -1,4 +1,5 @@
 import { db, storage } from "hatchable";
+import { enforceUserRateLimit } from "lib/request-rate-limit.js";
 export const access = "user";
 export const methods = ["GET","POST"];
 const TYPES = new Set(["business_registration","pan_vat","transport_license","authorized_contact_id"]);
@@ -21,6 +22,8 @@ export default async function(req,res) {
     const rows=(await db.query("SELECT id,document_type,original_filename,bytes,review_status,review_note,created_at,updated_at FROM operator_documents WHERE operator_id=$1 ORDER BY document_type",[op.id])).rows;
     return res.json({documents:rows,operator_status:op.status,required_documents:[...TYPES]});
   }
+  const limitCheck=await enforceUserRateLimit(uid,"operator-document-upload",12,60);
+  if(!limitCheck.allowed){res.setHeader("Retry-After",String(limitCheck.retryAfter));return res.status(429).json({error:"Too many document uploads. Please wait before uploading more files.",retry_after_seconds:limitCheck.retryAfter});}
   const type=String(req.body?.document_type||"");
   const file=(req.files||[]).find(f=>f.field==="file");
   if(!TYPES.has(type)) return res.status(400).json({error:"Choose a valid document category."});

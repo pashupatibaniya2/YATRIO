@@ -1,4 +1,5 @@
 import { db } from "hatchable";
+import { enforceUserRateLimit } from "lib/request-rate-limit.js";
 export const access = "user";
 export const methods = ["POST"];
 
@@ -14,6 +15,8 @@ async function sha256(value) {
 export default async function(req,res) {
   const uid=String(req.user?.id||"");
   if(!uid)return res.status(401).json({error:"Please sign in to view your ticket."});
+  const limitCheck=await enforceUserRateLimit(uid,"boarding-qr-issue",20,10);
+  if(!limitCheck.allowed){res.setHeader("Retry-After",String(limitCheck.retryAfter));return res.status(429).json({error:"Too many boarding QR requests. Please wait before refreshing again.",retry_after_seconds:limitCheck.retryAfter});}
   if(req.method!=="POST")return res.status(405).json({error:"Method not allowed."});
   const bookingId=String(req.body?.booking_id||"");
   if(!/^[0-9a-f-]{36}$/i.test(bookingId))return res.status(400).json({error:"A valid booking reference is required."});

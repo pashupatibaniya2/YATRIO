@@ -1,4 +1,5 @@
 import { db, config } from "hatchable";
+import { enforceUserRateLimit } from "lib/request-rate-limit.js";
 export const access = "user";
 export const methods = ["POST"];
 const SITE = "https://yatrio-nepal-bus.hatchable.site";
@@ -16,7 +17,10 @@ export default async function(req,res) {
   const provider=String(req.body?.provider||"khalti").toLowerCase();
   if(!/^[0-9a-f-]{36}$/i.test(bookingId)) return res.status(400).json({error:"A valid bus booking ID is required."});
   if(!["khalti","esewa","fonepay"].includes(provider)) return res.status(400).json({error:"Unsupported payment provider."});
-  const userId=String(req.user.id);
+  const userId=String(req.user?.id||"");
+  if(!userId)return res.status(401).json({error:"Please sign in to continue to payment."});
+  const limitCheck=await enforceUserRateLimit(userId,"bus-payment-initiate",6,10);
+  if(!limitCheck.allowed){res.setHeader("Retry-After",String(limitCheck.retryAfter));return res.status(429).json({error:"Too many payment attempts. Please wait before trying again.",retry_after_seconds:limitCheck.retryAfter});}
   const found=await db.query("SELECT id,pnr,total_amount,currency,status,customer_user_id,hold_expires_at,passenger_name,passenger_email,passenger_phone FROM bookings b WHERE b.id=$1 AND b.customer_user_id=$2 AND (SELECT count(*) FROM seat_inventory si WHERE si.booking_id=b.id AND si.status='held' AND si.hold_expires_at>now())=cardinality(b.seat_numbers)",[bookingId,userId]);
   if(!found.rows.length) return res.status(404).json({error:"Bus reservation not found or its seat hold is no longer valid."});
   const booking=found.rows[0];

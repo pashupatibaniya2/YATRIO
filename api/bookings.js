@@ -1,8 +1,13 @@
 import { db } from "hatchable";
 import { notifyBooking } from "lib/booking-notifications.js";
+import { enforceUserRateLimit } from "lib/request-rate-limit.js";
 export const access = "user";
 export const methods = ["POST"];
 export default async function(req,res) {
+  const uid = String(req.user?.id || "");
+  if (!uid) return res.status(401).json({error:"Please sign in before reserving seats."});
+  const limitCheck = await enforceUserRateLimit(uid, "booking-create", 10, 10);
+  if (!limitCheck.allowed) { res.setHeader("Retry-After", String(limitCheck.retryAfter)); return res.status(429).json({error:"Too many reservation attempts. Please wait before trying again.",retry_after_seconds:limitCheck.retryAfter}); }
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const paymentProvider = String(body.payment_provider || "");
   const holdMinutes = paymentProvider === "bank_transfer" ? 30 : 8;
