@@ -53,9 +53,18 @@ async function selectTrip(id){
  checklist(b)+
  '<div class="section"><h3>Destination guide</h3><p class="muted">Explore verified destination information, local attractions, travel context and place-matched media where available.</p><div class="actions"><a class="btn secondary" href="'+guideUrl+'">Explore '+esc(b.destination_city)+'</a><a class="btn secondary" href="/travel.html">Explore all Nepal</a></div></div>'+
  '<div class="section"><h3>Help during your journey</h3><p class="muted">Need help with boarding, a booking update or an operator response? Use YATRIO support and include your booking reference.</p><div class="actions"><a class="btn dark" href="/support.html?booking_ref='+encodeURIComponent(b.booking_ref)+'">Contact YATRIO support</a><a class="btn secondary" href="/communications.html?booking_type=bus&booking_id='+encodeURIComponent(b.id)+'">Booking messages</a></div></div>'+
- '<div class="section"><h3>Journey sharing & live status</h3><p class="notice">Live GPS tracking and automatic push/SMS reminders are not active yet. Share only the trip summary you choose; private ticket and passenger contact details are not included in the share action.</p></div>';
+ '<div class="section"><h3>Journey sharing & live status</h3><p class="notice">Live GPS tracking and automatic push/SMS reminders are not active yet. Share only the trip summary you choose; private ticket and passenger contact details are not included in the share action. If a secure bus-location link was created for this booking, you can disable it here.</p><div class="actions" style="margin-top:10px"><button class="btn secondary" id="revokeShareBtn" type="button">Disable shared location link</button></div></div>';
  $("calendarBtn").addEventListener("click",()=>{try{downloadCalendar(b);$("actionStatus").textContent="Calendar file prepared with 24-hour and 3-hour alerts. Your calendar app must accept the imported reminders."}catch(e){$("actionStatus").textContent=e.message}});
  $("shareBtn").addEventListener("click",()=>shareTrip(b));
+ $("revokeShareBtn").addEventListener("click",async()=>{
+  const button=$("revokeShareBtn");button.disabled=true;$("actionStatus").textContent="Disabling the shared location link…";
+  try{
+   const response=await fetch("/api/bus-trip-share-manage",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({booking_id:b.id})});
+   const result=await response.json();if(!response.ok)throw new Error(result.error||"Could not disable trip sharing.");
+   $("actionStatus").textContent=result.message||"Trip location sharing disabled.";
+   button.textContent="Shared location link disabled";button.disabled=true;
+  }catch(error){$("actionStatus").textContent=error.message;button.disabled=false}
+ });
 }
 async function init(){
  try{
