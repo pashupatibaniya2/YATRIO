@@ -34,7 +34,7 @@ export default async function(req,res) {
   }
   const token = crypto.randomUUID();
   const held = await db.query(
-    "UPDATE seat_inventory SET status='held', hold_token=$1, hold_expires_at=now()+($4::int * interval '1 minute') WHERE schedule_id=$2 AND id=ANY($3::uuid[]) AND (status='available' OR (status='held' AND hold_expires_at < now())) RETURNING id, seat_id",
+    "WITH requested AS MATERIALIZED (SELECT id,seat_id,status,hold_expires_at FROM seat_inventory WHERE schedule_id=$2 AND id=ANY($3::uuid[]) ORDER BY id FOR UPDATE), claimable AS MATERIALIZED (SELECT id,seat_id FROM requested WHERE status='available' OR (status='held' AND hold_expires_at < now())), claim_count AS (SELECT count(*)::int AS total FROM claimable), claimed AS (UPDATE seat_inventory si SET status='held',hold_token=$1,hold_expires_at=now()+($4::int * interval '1 minute') FROM claimable c CROSS JOIN claim_count cc WHERE si.id=c.id AND cc.total=cardinality($3::uuid[]) AND (si.status='available' OR (si.status='held' AND si.hold_expires_at < now())) RETURNING si.id,si.seat_id) SELECT id,seat_id FROM claimed",
     [token,scheduleId,seatIds,holdMinutes]
   );
   if (held.rows.length !== seatIds.length) {
