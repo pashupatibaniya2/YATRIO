@@ -97,10 +97,29 @@ footer{background:#102a43;color:#d6e4e9;padding:36px 0}.foot{display:flex;justif
  .navright .navbtn{display:block;width:100%;margin-top:5px;min-height:44px}
  .mobile-menu-toggle[aria-expanded="true"]{background:#eaf7f4;border-color:#b9e3da}
 }
+
+/* Desktop navigation refinement: concise primary links, secondary links grouped under More. */
+@media(min-width:851px){
+ .nav{gap:24px;min-width:0}.brand{flex:0 0 auto}.navright{flex:1;min-width:0;justify-content:flex-end;gap:clamp(10px,1.35vw,19px);font-size:13px;white-space:nowrap}
+ .navright .nav-primary{display:inline-flex;align-items:center;min-height:42px;padding:8px 0;white-space:nowrap}
+ .navright a:hover{color:var(--teal)}
+ .nav-more{position:relative;flex:0 0 auto}.nav-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 2px;color:#526777;font-size:13px;white-space:nowrap}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary:hover{color:var(--teal)}
+ .nav-more-menu{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 40px rgba(16,42,67,.16);display:grid;gap:2px;z-index:60}
+ .nav-more-menu a{display:block;padding:10px 12px;border-radius:8px;font-size:13px;color:#526777}.nav-more-menu a:hover{background:#f1f8f7;color:var(--teal)}
+ .navright .navbtn{flex:0 0 auto;white-space:nowrap;padding:11px 17px;min-height:44px;background:var(--teal);border-color:var(--teal);color:#fff}.navright .navbtn:hover{background:#118f83;border-color:#118f83}
+}
+@media(max-width:850px){
+ .nav{position:relative}.mobile-menu-toggle{display:inline-flex;margin-left:auto}
+ .navright{display:none;position:absolute;top:calc(100% + 7px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px;box-shadow:0 18px 40px rgba(16,42,67,.18);flex-direction:column;align-items:stretch;gap:2px;z-index:60;max-height:calc(100vh - 90px);overflow:auto}
+ .navright.mobile-open{display:flex}.navright>a{display:block!important;padding:12px 11px;border-radius:8px;font-size:14px}.navright .navbtn{display:block;width:100%;margin-top:5px;min-height:44px}
+ .nav-more summary{cursor:pointer;padding:12px 11px;font-size:14px;color:#526777;list-style:none}.nav-more summary::-webkit-details-marker{display:none}.nav-more-menu{display:grid;padding:2px 0 6px 12px;gap:2px}.nav-more-menu a{display:block;padding:10px 11px;border-radius:8px;font-size:13px;color:#526777}.nav-more-menu a:hover,.navright>a:hover{background:#f1f7f7}
+}
+@media(prefers-reduced-motion:reduce){.nav-more-menu{scroll-behavior:auto}}
+
 </style>
 <link rel="stylesheet" href="/yatrio-motion.css"><link rel="stylesheet" href="/yatrio-visuals.css"></head>
 <body class="yatrio-motion yatrio-home">
-<header><div class="wrap nav"><div class="brand"><span class="brandmark">Y</span>yatrio</div><button class="mobile-menu-toggle" id="mobileNavToggle" type="button" aria-controls="homeNavigation" aria-expanded="false" aria-label="Open navigation menu"><span aria-hidden="true">☰</span><span>Menu</span></button><div class="navright" id="homeNavigation"><a href="/travel.html">Explore all travel</a><a href="/fleet-showroom.html">3D Fleet showroom</a><a href="/operator-compare.html">Compare operators</a><a href="/plan.html">Plan a trip</a><a href="/explore.html">Browse stays & experiences</a><a href="/traveller-dashboard.html">My account</a><a href="/marketplace-account.html">My bookings</a><a href="/my-trips.html">My trips & reviews</a><a href="/features.html">What’s coming</a><a href="/account-types.html">Choose account</a><a href="/operator-account.html">Operator login</a><a href="/become-a-partner.html">Become a partner</a><button class="navbtn" onclick="document.getElementById('from').focus()">Book a bus</button></div></div></header>
+<header><div class="wrap nav"><div class="brand"><span class="brandmark">Y</span>yatrio</div><button class="mobile-menu-toggle" id="mobileNavToggle" type="button" aria-controls="homeNavigation" aria-expanded="false" aria-label="Open navigation menu"><span aria-hidden="true">☰</span><span>Menu</span></button><nav class="navright" id="homeNavigation" aria-label="Main navigation"><a class="nav-primary" href="/travel.html">Explore Nepal</a><a class="nav-primary" href="/fleet-showroom.html">3D Fleet</a><a class="nav-primary" href="/operator-compare.html">Compare</a><a class="nav-primary" href="/plan.html">Plan a trip</a><details class="nav-more"><summary>More <span aria-hidden="true">⌄</span></summary><div class="nav-more-menu"><a href="/explore.html">Stays & experiences</a><a href="/traveller-dashboard.html">My account</a><a href="/marketplace-account.html">My bookings</a><a href="/my-trips.html">My trips & reviews</a><a href="/features.html">What’s coming</a><a href="/account-types.html">Choose account</a><a href="/operator-account.html">Operator login</a><a href="/become-a-partner.html">Become a partner</a></div></details><button class="navbtn" onclick="document.getElementById('from').focus()">Book a bus</button></nav></div></header>
 <section class="hero"><div class="hero-scene" aria-hidden="true"><div class="scene-sun"></div><div class="mountain one"></div><div class="mountain two"></div><div class="mountain three"></div><div class="scene-road"></div><div class="scene-label">Nepal · Made for discovery</div><div class="scene-bus">YATRIO EXPRESS</div></div><div class="wrap"><div class="eyebrow">NEPAL-FIRST BUS BOOKING & TRAVEL DISCOVERY</div><h1>Book your bus journey across Nepal.</h1><p>Find routes across all seven provinces, compare available bus services and choose your seat. Discover destination guides and onward travel experiences in one Nepal-focused platform.</p></div></section>
 <div class="wrap"><form class="searchbox" id="searchForm">
 <div class="field"><label for="from">Leaving from</label><input id="from" name="from" type="text" list="homeNepalPlaces" value="Kathmandu" placeholder="Type a city or destination" autocomplete="off" required aria-label="Departure place across Nepal"></div>
