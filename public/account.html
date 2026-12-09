@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><meta name="robots" content="noindex,nofollow">
+<title>YATRIO Account · Sign in or create account</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,#eaf3f4,#f5f8fa);color:#173247;font:15px Arial,sans-serif;display:grid;place-items:center;padding:20px}.shell{width:min(940px,100%);background:#fff;border:1px solid #e1eaee;border-radius:22px;box-shadow:0 24px 70px #102a4318;overflow:hidden;display:grid;grid-template-columns:.9fr 1.1fr}.side{padding:38px;background:linear-gradient(145deg,#102a43,#164c5a);color:white;display:flex;flex-direction:column;justify-content:space-between}.brand{font-size:26px;font-weight:900;color:white;text-decoration:none}.brand span{color:#56d5c2}.side h1{font-size:36px;line-height:1.12;margin:55px 0 12px}.side p{color:#d0e4e8;line-height:1.7}.side small{color:#a9c8d0}.main{padding:38px}.main h2{font-size:27px;margin:0 0 8px;color:#102a43}.muted{color:#718096;line-height:1.6;margin:0 0 20px}.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 22px}.role{border:1px solid #dce7eb;background:#f8fbfc;border-radius:12px;padding:13px;text-align:left;cursor:pointer;color:#234256}.role[aria-pressed=true]{border:2px solid #18a999;background:#effaf7;padding:12px}.role b{display:block;margin-bottom:4px}.role small{color:#718096;line-height:1.4}.label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px;color:#526777}.input{width:100%;height:50px;border:1px solid #dce5ea;border-radius:10px;padding:0 13px;font:inherit}.input:focus{outline:3px solid #18a99922;border-color:#18a999}.btn{width:100%;height:49px;border:0;border-radius:10px;background:#18a999;color:white;font-weight:800;margin-top:12px;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.btn.alt{background:#f2f6f7;color:#294556;border:1px solid #dce5ea}.msg{min-height:24px;font-size:13px;line-height:1.5;color:#168477;margin:12px 0}.msg.err{color:#b42318}.notice{font-size:12px;line-height:1.6;background:#f3f8f8;color:#526777;padding:12px;border-radius:10px;margin-top:18px}.links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;font-size:12px}.links a{color:#168779;font-weight:700;text-decoration:none}[hidden]{display:none!important}@media(max-width:700px){body{padding:10px}.shell{grid-template-columns:1fr}.side{padding:23px;min-height:180px}.side h1{font-size:26px;margin:25px 0 8px}.side p{font-size:13px;margin:0}.side small{display:none}.main{padding:25px 20px}.main h2{font-size:24px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="side"><a class="brand" href="/">YAT<span>RIO</span></a><div><h1>One platform.<br>Every journey.</h1><p>Sign in once to access the right YATRIO workspace. Your permissions are verified securely by YATRIO services.</p></div><small>Discover Nepal. Travel with confidence.</small></section>
+<section class="main">
+<h2 id="heading">Welcome to YATRIO</h2><p class="muted" id="sub">Choose the account type you need, then sign in or create an account using a one-time email code.</p>
+<div class="roles" role="group" aria-label="Choose account type">
+<button class="role" id="travellerRole" type="button" aria-pressed="true"><b>🎒 Traveller</b><small>Search buses, book journeys and manage trips</small></button>
+<button class="role" id="operatorRole" type="button" aria-pressed="false"><b>🚌 Bus operator</b><small>Apply to manage your company and fleet</small></button>
+</div>
+<form id="form">
+<label class="label" for="email">Email address</label><input class="input" id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+<div id="codeWrap" hidden><label class="label" for="code">6-digit verification code</label><input class="input" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the code sent to your email"></div>
+<button class="btn" id="submit" type="submit">Continue with email</button>
+<button class="btn alt" id="back" type="button" hidden>Change email address</button>
+</form>
+<p id="msg" class="msg" role="status" aria-live="polite"></p>
+<div class="notice" id="roleNotice">Traveller sign-in gives access to your personal bookings. It does not grant operator or administrator privileges.</div>
+<div class="links"><a href="/">← Back to YATRIO</a><a href="/travel.html">Explore Nepal</a></div>
+<div class="links"><a href="https://hatchable.com/console/login">Administrator sign-in</a></div>
+</section>
+</main>
+<script>
+(function(){
+ const A=window.hatchable&&window.hatchable.auth,$=id=>document.getElementById(id);
+ let role=new URLSearchParams(location.search).get("role")==="operator"?"operator":"traveller",step="email";
+ function paint(){const t=role==="traveller";$("travellerRole").setAttribute("aria-pressed",String(t));$("operatorRole").setAttribute("aria-pressed",String(!t));$("heading").textContent=t?"Welcome, traveller":"Operator account access";$("sub").textContent=t?"Sign in or create your free traveller account using a one-time email code.":"Use your business-controlled email to sign in or create an account, then complete operator verification.";$("roleNotice").textContent=t?"A traveller login does not grant operator or administrator privileges.":"Email verification alone does not approve a bus company. Operator tools remain restricted until YATRIO verifies and approves your company."}
+ function say(s,e){$("msg").textContent=s||"";$("msg").className="msg"+(e?" err":"")}
+ function destination(){location.replace(role==="operator"?"/operator.html":"/traveller-dashboard.html")}
+ $("travellerRole").onclick=()=>{if(step!=="email")return;role="traveller";paint();say("")};
+ $("operatorRole").onclick=()=>{if(step!=="email")return;role="operator";paint();say("")};
+ if(!A){say("Sign-in is unavailable. Refresh and try again.",true);$("submit").disabled=true;return}
+ paint();
+ A.getSession().then(s=>{if(s&&s.user)destination()}).catch(()=>{});
+ $("form").onsubmit=async e=>{e.preventDefault();$("submit").disabled=true;say("");
+ try{
+  if(step==="email"){
+   await A.startLogin({email:$("email").value.trim()});step="code";$("codeWrap").hidden=false;$("back").hidden=false;$("submit").textContent="Verify email and continue";$("email").readOnly=true;$("code").focus();say("If this address can receive YATRIO sign-in codes, check its inbox and enter the code here.");
+  }else{
+   const code=$("code").value.trim();if(!/^[0-9]{6}$/.test(code))throw new Error("Enter the 6-digit code from your email.");
+   await A.verifyCode({email:$("email").value.trim(),code});destination();
+  }
+ }catch(err){say(err&&err.message?err.message:"Unable to continue. Please try again.",true)}
+ finally{$("submit").disabled=false}
+ };
+ $("back").onclick=()=>{step="email";$("codeWrap").hidden=true;$("back").hidden=true;$("submit").textContent="Continue with email";$("email").readOnly=false;$("code").value="";say("")};
+})();
+</script>
+</body></html>
