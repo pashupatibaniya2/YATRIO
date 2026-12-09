@@ -23,6 +23,27 @@ async function shareTicket(){
  try{await navigator.clipboard.writeText(text);document.getElementById("shareStatus").textContent="Booking details copied. Share them with your travel companion."}
  catch(e){document.getElementById("shareStatus").textContent="Sharing is not available in this browser. Use Print / Save as PDF instead."}
 }
+async function copyPNR(){
+ const pnr=window.__ticketShare?.booking?.pnr;
+ const status=document.getElementById("shareStatus");
+ if(!pnr||!status)return;
+ try{await navigator.clipboard.writeText(pnr);status.textContent="PNR "+pnr+" copied. Keep it private and show it to your operator when needed."}
+ catch(e){status.textContent="Your PNR is "+pnr+". Select and copy it manually."}
+}
+let qrExpiryTimer=null;
+function startQrExpiryCountdown(expiresAt){
+ if(qrExpiryTimer)clearInterval(qrExpiryTimer);
+ const status=document.getElementById("qrStatus");
+ const tick=()=>{
+  if(!status)return;
+  const remaining=Math.max(0,new Date(expiresAt).getTime()-Date.now());
+  if(!Number.isFinite(remaining)){status.textContent="QR expiry time unavailable. Refresh before boarding.";return}
+  if(remaining<=0){status.textContent="This QR has expired. Tap Refresh QR to create a new boarding credential.";clearInterval(qrExpiryTimer);return}
+  const mins=Math.floor(remaining/60000),secs=Math.floor((remaining%60000)/1000);
+  status.textContent="Valid for "+mins+":"+String(secs).padStart(2,"0")+" · refresh if it expires before boarding.";
+ };
+ tick();qrExpiryTimer=setInterval(tick,1000);
+}
 async function loadTicket(){
  const root=document.getElementById("ticketRoot"),id=new URLSearchParams(location.search).get("booking_id");
  if(!/^[0-9a-f-]{36}$/i.test(id||"")){root.innerHTML='<div class="error">A valid booking link is required. Open this ticket from My bookings.</div>';return}
@@ -42,7 +63,7 @@ async function loadTicket(){
   '<section class="fare"><div><span>Total amount · '+(issued?"paid and verified":"recorded reservation amount")+'</span><br><strong>'+esc(money(b.total_amount,b.currency))+'</strong></div><div style="text-align:right"><span>Currency</span><br><strong>'+esc(b.currency||"NPR")+'</strong></div></section>'+
   (issued?'<section style="padding:22px 24px;border-top:1px dashed #cbd9df;text-align:center"><div style="font-size:11px;font-weight:900;letter-spacing:1px;color:#159b8c">SECURE BOARDING PASS</div><p style="font-size:12px;color:#6e8291;line-height:1.5">Show this QR to your bus operator at boarding. Refresh it if the 10-minute credential expires.</p><div id="boardingQr" style="display:inline-flex;min-height:220px;min-width:220px;align-items:center;justify-content:center;background:#fff;border:1px solid #e2eaee;border-radius:12px;padding:10px;margin:6px auto"></div><div id="qrStatus" aria-live="polite" style="font-size:11px;color:#708391;margin:8px 0">Preparing your secure boarding QR…</div><button class="btn secondary" id="refreshQr" type="button">Refresh QR</button></section>':'')+
   '<footer class="foot">Your PNR remains your booking reference. The boarding QR is unique, expires after 10 minutes and is verified online by your operator. Do not share screenshots publicly.</footer></article>'+
-  '<div class="actions">'+(issued?'<button class="btn" onclick="window.print()">Print / Save as PDF</button>':'<a class="btn" href="/marketplace-account.html">Return to My bookings</a>')+'<button class="btn secondary" onclick="shareTicket()">Share / Copy details</button><a class="btn secondary" href="/booking-timeline.html?booking_type=bus&booking_id='+encodeURIComponent(id)+'">Booking timeline</a></div><p class="muted" id="shareStatus" aria-live="polite"></p>';
+  '<div class="actions">'+(issued?'<button class="btn" onclick="window.print()">Print / Save as PDF</button>':'<a class="btn" href="/marketplace-account.html">Return to My bookings</a>')+'<button class="btn secondary" onclick="copyPNR()">Copy PNR</button><button class="btn secondary" onclick="shareTicket()">Share / Copy details</button><a class="btn secondary" href="/trip-companion.html?booking_id='+encodeURIComponent(id)+'">Manage this trip</a><a class="btn secondary" href="/booking-timeline.html?booking_type=bus&booking_id='+encodeURIComponent(id)+'">Booking timeline</a></div><p class="muted" id="shareStatus" aria-live="polite"></p>';
   if(issued){document.getElementById("refreshQr")?.addEventListener("click",()=>loadBoardingQr(id));loadBoardingQr(id)}
  }catch(e){root.innerHTML='<div class="error">'+esc(e.message)+'</div>'}
 }
@@ -55,7 +76,7 @@ async function loadBoardingQr(bookingId){
   const r=await fetch("/api/boarding-qr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({booking_id:bookingId})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not issue boarding QR.");
   new QRCode(target,{text:"YATRIO1."+d.token,width:220,height:220,colorDark:"#102a43",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-  status.textContent="Valid until "+kathmanduDate(d.expires_at)+" · refresh if it expires before boarding.";
+  startQrExpiryCountdown(d.expires_at);
  }catch(e){status.textContent=e.message}
 }
 loadTicket();
