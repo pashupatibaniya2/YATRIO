@@ -1,0 +1,16 @@
+/* YATRIO shared customer navigation */
+.yatrio-global-header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid #e4edf1;box-shadow:0 5px 22px rgba(16,42,67,.045)}
+.yatrio-global-nav{max-width:1320px;min-height:74px;margin:auto;padding:0 24px;display:flex;align-items:center;gap:26px;font-family:"DM Sans",Arial,sans-serif}
+.yatrio-global-brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#102a43;font:800 23px Manrope,Arial,sans-serif;letter-spacing:-1px;white-space:nowrap}
+.yatrio-global-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#18a999,#176b87);font-size:19px}
+.yatrio-global-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.5vw,22px);flex:1;min-width:0}
+.yatrio-global-links>a,.yatrio-global-more>summary{font-size:13px;font-weight:600;color:#536879;text-decoration:none;white-space:nowrap;padding:12px 0}
+.yatrio-global-links>a:hover,.yatrio-global-more>summary:hover{color:#148f83}
+.yatrio-global-more{position:relative}.yatrio-global-more>summary{cursor:pointer;list-style:none}.yatrio-global-more>summary::-webkit-details-marker{display:none}
+.yatrio-global-more-menu{position:absolute;right:0;top:calc(100% + 8px);width:230px;padding:8px;background:#fff;border:1px solid #e4edf1;border-radius:13px;box-shadow:0 18px 42px rgba(16,42,67,.16);display:grid;gap:2px}
+.yatrio-global-more-menu a{padding:10px 12px;border-radius:8px;color:#536879;text-decoration:none;font-size:13px}.yatrio-global-more-menu a:hover{background:#f0f8f6;color:#148f83}
+.yatrio-global-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:11px;background:#18a999;color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 7px 18px rgba(24,169,153,.18)}
+.yatrio-global-cta:hover{background:#118f83}
+.yatrio-global-toggle{display:none;border:1px solid #dfe9ed;background:#fff;border-radius:10px;min-height:42px;padding:0 13px;color:#102a43;font-weight:700}
+@media(max-width:900px){.yatrio-global-nav{min-height:66px;padding:0 18px;gap:12px}.yatrio-global-toggle{display:inline-flex;align-items:center;gap:8px;margin-left:auto}.yatrio-global-links{display:none;position:absolute;top:calc(100% + 6px);left:12px;right:12px;background:#fff;border:1px solid #e1eaee;border-radius:14px;padding:10px;box-shadow:0 18px 40px rgba(16,42,67,.16);align-items:stretch;flex-direction:column;gap:2px;max-height:calc(100vh - 90px);overflow:auto}.yatrio-global-links.is-open{display:flex}.yatrio-global-links>a{display:block;padding:12px;border-radius:8px}.yatrio-global-more>summary{padding:12px}.yatrio-global-more-menu{position:static;width:auto;box-shadow:none;border:0;border-radius:0;padding:2px 0 6px 12px}.yatrio-global-cta{width:100%;margin-top:6px}.yatrio-global-brand{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.yatrio-global-header *{scroll-behavior:auto!important;transition:none!important}}
