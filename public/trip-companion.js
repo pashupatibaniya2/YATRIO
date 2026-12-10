@@ -3,7 +3,20 @@ const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,
 const date=v=>v?new Date(v).toLocaleString("en-GB",{timeZone:"Asia/Kathmandu",dateStyle:"full",timeStyle:"short"}):"Not provided";
 const slug=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const money=(v,c)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:c||"NPR",maximumFractionDigits:0}).format(Number(v||0));
-let busBookings=[],selected=null;
+let busBookings=[],selected=null,countdownTimer=null;
+function updateDepartureCountdown(b){
+ const el=$("departureCountdown");if(!el)return;
+ if(countdownTimer)clearInterval(countdownTimer);
+ const tick=()=>{
+  const departure=new Date(b.departure_at).getTime(),now=Date.now();
+  if(!Number.isFinite(departure)){el.textContent="Departure time will appear when confirmed by the operator.";return}
+  const diff=departure-now;
+  if(diff<=0){el.textContent="Departure time reached · Contact your operator for the latest boarding guidance.";clearInterval(countdownTimer);return}
+  const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000);
+  el.textContent=days>0?days+" days · "+hours+" hours until departure":hours>0?hours+" hours · "+mins+" minutes until departure":mins+" minutes until departure";
+ };
+ tick();countdownTimer=setInterval(tick,60000);
+}
 function stateLabel(s){return String(s||"pending").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())}
 function ticketReady(b){return b.status==="confirmed"&&b.payment_status==="succeeded"}
 function renderList(){
@@ -42,7 +55,7 @@ async function shareTrip(b){
 }
 async function selectTrip(id){
  selected=busBookings.find(b=>b.id===id)||null;if(!selected)return;renderList();
- const b=selected,ready=ticketReady(b),place=slug(b.destination_city);
+ const b=selected,ready=ticketReady(b),place=slug(b.destination_city);updateDepartureCountdown(b);
  const ticketUrl="/bus-ticket.html?booking_id="+encodeURIComponent(b.id);
  const timelineUrl="/booking-timeline.html?booking_type=bus&booking_id="+encodeURIComponent(b.id);
  const guideUrl="/destination.html?place="+encodeURIComponent(place);
